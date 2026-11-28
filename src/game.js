@@ -2,6 +2,7 @@ import * as T from '../assets/three.module.js';
 import {surface,loadFurniture} from './room-detail.js';
 import {createGallery} from './gallery.js';
 import {createGarden} from './garden.js';
+import {createLullaby} from './lullaby.js';
 let gallery,currentId='still-room',saveKey='parallel-universe-v2',completionTimer;
 const canvas=document.querySelector('#world');let scene=new T.Scene();scene.background=new T.Color('#111c18');scene.fog=new T.FogExp2('#111c18',.027);
 const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
@@ -125,20 +126,20 @@ canvas.onpointerup=e=>{
 function cancelPointer(e){pointers.delete(e.pointerId);gestureMoved=true;if(pointers.size)beginGesture();else gesture=null}
 canvas.onpointercancel=cancelPointer;canvas.onlostpointercapture=cancelPointer;
 canvas.addEventListener('wheel',e=>{if(gallery?.active)return;e.preventDefault();setZoom(zoom-e.deltaY*.0015)},{passive:false});
-document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){if(!document.querySelector('#complete').open)document.querySelector('#complete').showModal();return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;if(currentId==='still-room'){unease.lookedAway=unease.changed=false;portraitEyes.visible=false;hand.rotation.z=0}else garden.reset();hintIndex=-1;message.textContent='The room is waiting again.'};
+document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){if(!document.querySelector('#complete').open)document.querySelector('#complete').showModal();return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;if(currentId==='still-room'){unease.lookedAway=unease.changed=false;portraitEyes.visible=false;hand.rotation.z=0}else puzzles[currentId].reset();hintIndex=-1;message.textContent='The room is waiting again.'};
 let audio,on=false;function tone(f){if(!on)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1)}document.querySelector('#sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;document.querySelector('#sound').textContent=on?'Sound on':'Sound off';tone(220)};
 const still={id:'still-room',title:'The Still Room',chapter:'THE FIRST THRESHOLD',intro:'Some things were never meant to leave the frame.',scene,room,items,found,saveKey};
-const garden=createGarden(),puzzles={'still-room':still,'glass-garden':garden};
+const garden=createGarden(),lullaby=createLullaby(),puzzles={'still-room':still,'glass-garden':garden,'last-lullaby':lullaby};
 function enterPuzzle(id){
  clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;
  const puzzle=puzzles[id]||still;currentId=puzzle.id;({scene,room,items,found,saveKey}=puzzle);
  document.querySelector('main h1').textContent=puzzle.title;document.querySelector('main .chapter').textContent=puzzle.chapter;document.querySelector('main .intro').textContent=puzzle.intro;document.title='Parallel Universe — '+puzzle.title;
- document.querySelector('#complete h2').textContent=currentId==='still-room'?'You found them. But something found you.':'The garden is quiet. Its shadows are not.';
- document.querySelector('#complete p').textContent=currentId==='still-room'?'The still room has released its keepsakes.':'The glass garden has released its keepsakes.';
+ document.querySelector('#complete h2').textContent=currentId==='still-room'?'You found them. But something found you.':currentId==='glass-garden'?'The garden is quiet. Its shadows are not.':'The music has stopped. The room is still listening.';
+ document.querySelector('#complete p').textContent=puzzle.title+' has released its keepsakes.';
  update();document.querySelector('#reset').click();current=currentVertical=currentPanX=currentPanY=0;currentZoom=1;hintIndex=-1;message.textContent='Swipe to look. Pinch to zoom. Tap a keepsake.';
 }
-gallery=createGallery(renderer,still.room,{gardenRoom:garden.room,onEnter:enterPuzzle,onLeave(){clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;const completion=document.querySelector('#complete');if(completion.open)completion.close();document.title='Parallel Universe — The Gallery';queueMicrotask(()=>gallery.refreshPreview())}});
-gallery.setProgress(still.found.size,'still-room');gallery.setProgress(garden.found.size,'glass-garden');
+gallery=createGallery(renderer,still.room,{gardenRoom:garden.room,lullabyRoom:lullaby.room,onEnter:enterPuzzle,onLeave(){clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;const completion=document.querySelector('#complete');if(completion.open)completion.close();document.title='Parallel Universe — The Gallery';queueMicrotask(()=>gallery.refreshPreview())}});
+gallery.setProgress(still.found.size,'still-room');gallery.setProgress(garden.found.size,'glass-garden');gallery.setProgress(lullaby.found.size,'last-lullaby');
 furnitureReady.then(()=>gallery.refreshPreview());
 function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
@@ -146,11 +147,11 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime
  const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
  currentPanX+=(panX-currentPanX)*smooth;currentPanY+=(panY-currentPanY)*smooth;
  camera.position.set(current*3.1+currentPanX,(mobile?2.1:2)+currentVertical*1.5+currentPanY,distance/currentZoom);camera.lookAt((mobile?current*1.1:1.8+current*.45)+currentPanX,(mobile?1:1.4)+currentVertical*.7+currentPanY,-.8);
- if(currentId==='glass-garden')garden.tick(current);
+ if(currentId!=='still-room')puzzles[currentId].tick(current);
  if(currentId==='still-room'&&found.size>0&&Math.abs(current)>.7)unease.lookedAway=true;
  if(currentId==='still-room'&&unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;portraitEyes.visible=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer, furnitureReady, unease, room, garden, puzzles };
+export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles };
 
 

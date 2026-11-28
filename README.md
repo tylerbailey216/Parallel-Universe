@@ -1,16 +1,18 @@
 # Parallel Universe
 
-Two playable framed 3D hidden-object puzzles: **The Still Room** and **The Glass Garden**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Hints point toward an object and briefly enlarge it. Each room saves progress independently in this browser. Sound is optional and plays collection tones.
+Three playable framed 3D hidden-object puzzles: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Hints point toward an object and briefly enlarge it. Each room saves progress independently in this browser. Sound is optional and plays collection tones.
 
 ## The gallery
 
-The default screen is a 3D gallery with three framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to play The Still Room or The Glass Garden. The Last Lullaby remains a clearly labelled teaser for a future puzzle.
+The default screen is a 3D gallery with three playable framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to play. Each frame now previews its actual puzzle room.
 
-The Gallery button returns from a room without losing browser-local progress. The completion dialog also offers Return to gallery. Each completed room gains a gold seal and warm glow, the gallery count increases (up to 2 / 3 for the currently playable rooms), and its entry button becomes Revisit the frame. The hint button becomes Replay this room after completion, opening the replay dialog; Enter again resets only that room. Hash routes `#gallery`, `#still-room` and `#glass-garden` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
+The Gallery button returns from a room without losing browser-local progress. The completion dialog also offers Return to gallery. Each completed room gains a gold seal and warm glow, the gallery count increases to 3 / 3, and its entry button becomes Revisit the frame. When all three are complete, the gallery closes with “Three worlds remember you. The house has gone quiet.” The hint button becomes Replay this room after completion, opening the replay dialog; Enter again resets only that room. Hash routes `#gallery`, `#still-room`, `#glass-garden` and `#last-lullaby` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
 
-`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, Garden entry, the nursery teaser, room entry/return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
+`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, all three room entries, room return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
 
 The Glass Garden is a brighter conservatory with a botanical silver frame, planting bench, tiled floor, dry fountain and five keepsakes: amber beetle, silver snail, glass feather, clockwork seed and fallen star. The snail and feather are hidden by foreground objects until viewed from the side. After a collection and a look away, a group of plant shadows quietly changes direction. This is an intentional story event; walls and glass panels remain stable. Its independent save key is `parallel-garden-v1`; existing Still Room saves are preserved. `node tools/garden.cjs` verifies touch/desktop collection, occlusion, completion, replay, the shadow moment and independent room saves.
+
+The Last Lullaby is a moonlit nursery with a rose-metal frame, ivory crib, curtains, toy chest, warm lamp and hanging mobile. Its five keepsakes are a music-box key, porcelain button, paper bird, tiny slipper and unwinding moon. The button and bird require side views. After a collection and a look away, the mobile quietly faces the other way. Its independent save key is `parallel-lullaby-v1`. `node tools/lullaby.cjs` checks desktop/touch collection, occlusion, the mobile change, independent replay/save behavior and the all-three gallery ending.
 
 ## Play locally
 
@@ -36,6 +38,8 @@ The browser now loads the Blender-authored desk and tufted chair from furniture.
 
 `blender/glass_garden.blend` and `assets/glass_garden.glb` are generated with `blender/build_garden.py`. They contain editable conservatory architecture, botanical frame, plants, bench, fountain and named FIND_ marker objects. The browser garden is currently procedural in src/garden.js; these native assets are a companion for later art refinement, rather than the loaded runtime geometry.
 
+`blender/last_lullaby.blend` and `assets/last_lullaby.glb` are generated with `blender/build_lullaby.py`. They contain editable nursery architecture, frame, crib, curtains, chest, lamp, mobile and named FIND_ marker objects. Runtime nursery art is procedural in src/lullaby.js; these native assets are a companion art source.
+
 ## Art direction
 
 Ornate gilded portals in a faded green gallery; miniature walnut furniture, oxblood upholstery, tarnished brass and subtle unease. The five original PNG references are preserved at the root. This first pass draws from their ornate framing; it does not yet use the reference images as finished frame textures.
@@ -44,6 +48,6 @@ Ornate gilded portals in a faded green gallery; miniature walnut furniture, oxbl
 
 The working copy is D:\Parallel Universe. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to GitHub Pages when Pages is enabled for Actions. Expected play URL: https://tylerbailey216.github.io/Parallel-Universe/.
 
-This is one evolving puzzle with no server accounts. The heart hides behind a projecting library pillar and the moth behind a hanging brass weight. Both require a side view; raycasts respect physical occlusion. Hints move to the relevant viewing side. The portrait and clock quietly change after a collection and a look away; replay resets the moment. This revised arrangement uses browser-local save key `parallel-universe-v2`, so older prototype completions do not pre-complete the new puzzle.
+These are three evolving puzzles with no server accounts. In The Still Room, the heart hides behind a projecting library pillar and the moth behind a hanging brass weight. Both require a side view; raycasts respect physical occlusion. Hints move to the relevant viewing side. The portrait and clock quietly change after a collection and a look away; replay resets the moment. This revised arrangement uses browser-local save key `parallel-universe-v2`, so older prototype completions do not pre-complete that puzzle.
 
 Run `node tools/discovery.cjs` to verify loaded Blender furniture, centered occlusion, side reveals, the look-away event and persistent progress at desktop and 9:16. Existing collection, touch and layout checks remain in tools/. Physical phone tuning remains an on-device follow-up.
