@@ -1,14 +1,16 @@
 # Parallel Universe
 
-A playable 3D hidden-object prototype: **The Still Room**. Drag to peer around the gilded frame, or use the angle slider / arrow keys. Click five misplaced keepsakes. Hints point toward an object and briefly enlarge it. Progress is stored on this browser; Enter again resets the puzzle. Sound is optional and plays collection tones.
+Two playable framed 3D hidden-object puzzles: **The Still Room** and **The Glass Garden**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Hints point toward an object and briefly enlarge it. Each room saves progress independently in this browser. Sound is optional and plays collection tones.
 
 ## The gallery
 
-The default screen is now a 3D gallery with three framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to enter The Still Room. The Glass Garden and The Last Lullaby are visual teasers for future puzzles; their dialogs clearly state that they are not playable yet.
+The default screen is a 3D gallery with three framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to play The Still Room or The Glass Garden. The Last Lullaby remains a clearly labelled teaser for a future puzzle.
 
-The Gallery button returns from the room without losing browser-local progress. The completion dialog also offers Return to gallery. A completed Still Room gains a gold seal and warm glow, the gallery count changes to 1 / 3, and its entry button becomes Revisit the frame. Replaying the puzzle clears that completion when Enter again is selected. Hash routes `#gallery` and `#still-room` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
+The Gallery button returns from a room without losing browser-local progress. The completion dialog also offers Return to gallery. Each completed room gains a gold seal and warm glow, the gallery count increases (up to 2 / 3 for the currently playable rooms), and its entry button becomes Revisit the frame. The hint button becomes Replay this room after completion, opening the replay dialog; Enter again resets only that room. Hash routes `#gallery`, `#still-room` and `#glass-garden` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
 
-`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, both teaser dialogs, room entry/return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
+`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, Garden entry, the nursery teaser, room entry/return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
+
+The Glass Garden is a brighter conservatory with a botanical silver frame, planting bench, tiled floor, dry fountain and five keepsakes: amber beetle, silver snail, glass feather, clockwork seed and fallen star. The snail and feather are hidden by foreground objects until viewed from the side. After a collection and a look away, a group of plant shadows quietly changes direction. This is an intentional story event; walls and glass panels remain stable. Its independent save key is `parallel-garden-v1`; existing Still Room saves are preserved. `node tools/garden.cjs` verifies touch/desktop collection, occlusion, completion, replay, the shadow moment and independent room saves.
 
 ## Play locally
 
@@ -31,6 +33,8 @@ Open `blender/still_room.blend` in Blender 5.2. Regenerate with `"C:\Program Fil
 The browser now loads the Blender-authored desk and tufted chair from furniture.json, including evaluated bevels, turned legs, inset drawers and brass details. The JSON is a small static mesh interchange format used by src/room-detail.js; the complete GLB remains available for Blender/other engines. Procedural furniture is retained as a fallback if that download fails. Room architecture and props still use the browser scene in src/game.js; the companion Blender scene is not a complete visual match. Browser walnut, fabric and wallpaper surfaces are generated locally without external texture downloads.
 
 `blender/gallery.blend` is an editable gallery companion with three frames, preview set pieces, and an instance of the room artwork. Regenerate using Blender with `--background --python blender/build_gallery.py` after generating still_room.blend. Runtime gallery art and navigation are in src/gallery.js; the native gallery scene is an art starting point rather than a rendered asset used by the browser.
+
+`blender/glass_garden.blend` and `assets/glass_garden.glb` are generated with `blender/build_garden.py`. They contain editable conservatory architecture, botanical frame, plants, bench, fountain and named FIND_ marker objects. The browser garden is currently procedural in src/garden.js; these native assets are a companion for later art refinement, rather than the loaded runtime geometry.
 
 ## Art direction
 

@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
   if(await p.locator('body').getAttribute('data-screen')!=='gallery')throw Error('Gallery is not default');if(await p.locator('#hint').isVisible())throw Error('Room controls leaked');
   await p.screenshot({path:'.cache/gallery-'+viewport.width+'.png'});
   await p.locator('#gallery-next').click();if(await p.locator('#gallery-room-title').textContent()!=='The Glass Garden')throw Error('Gallery navigation failed');
-  await p.locator('#enter-frame').click();if(!await p.locator('#threshold-teaser').isVisible())throw Error('Teaser missing');if(await p.locator('body').getAttribute('data-screen')!=='gallery')throw Error('Unbuilt puzzle opened');await p.locator('#close-teaser').click();
+  await p.locator('#enter-frame').click();await p.waitForURL('**/#glass-garden');await p.waitForTimeout(500);if(await p.locator('main h1').textContent()!=='The Glass Garden')throw Error('Garden did not open');await p.locator('#back-gallery').click();await p.waitForURL('**/#gallery');await p.waitForTimeout(500);
   await p.locator('.gallery-dot').nth(2).click();await p.locator('#enter-frame').click();if(await p.locator('#teaser-title').textContent()!=='The Last Lullaby')throw Error('Wrong teaser');await p.keyboard.press('Escape');
   await p.locator('.gallery-dot').first().click();
   const stage=await p.locator('canvas').boundingBox();await p.mouse.move(stage.x+stage.width*.65,stage.y+stage.height*.5);await p.mouse.down();await p.mouse.move(stage.x+stage.width*.25,stage.y+stage.height*.5,{steps:8});await p.mouse.up();if(await p.locator('#gallery-room-title').textContent()!=='The Glass Garden')throw Error('Gallery swipe failed');
@@ -22,5 +22,5 @@ const {chromium}=require('playwright');
   await p.screenshot({path:'.cache/gallery-completed-'+viewport.width+'.png'});
   if(errors.length)throw Error(errors.join('\n'));await p.close();
  }
- await b.close();console.log('PASS: desktop/portrait gallery, both teasers, entry/return, partial and completed progress, persistence and full puzzle');
+ await b.close();console.log('PASS: desktop/portrait gallery, garden entry, nursery teaser, room return, partial/completed progress, persistence and full puzzle');
 })().catch(e=>{console.error(e);process.exit(1)});
