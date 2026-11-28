@@ -47,6 +47,12 @@ cylinder('Occluding planter',P(2.54,-1.82,.2),.19,.72,terra);box('Hanging botani
 box('Seed shelf',P(2.05,2.55,-1.9),(1.25,.65,.1),mint)
 cylinder('Fountain rim',P(-.1,-2.08,.3),.65,.2,stone);cylinder('Fountain water',P(-.1,-1.97,.3),.49,.015,water);cylinder('Fountain stem',P(-.1,-1.74,.3),.12,.5,stone);ball('Fountain finial',P(-.1,-1.43,.3),(.18,.18,.18),stone)
 for name,pos in [('Amber beetle',(-.8,-.43,-.48)),('Silver snail',(2.8,-1.85,-1.8)),('Glass feather',(-3,2.5,-1.9)),('Clockwork seed',(2.05,2.76,-1.65)),('Fallen star',(1.12,-2.04,.6))]:ball('FIND_'+name,P(*pos),(.12,.08,.15),gold)
+box('Specimen plaque',P(-.65,2.85,-2.45),(1.9,.05,.56),mint)
+for i,label in enumerate(['MOON','LEAF','SUN']):
+ box('Botanical tag '+label,P(-1.1+i*1.1,1.55,-1.95),(.52,.12,.48),mint)
+ bpy.ops.object.text_add(location=P(-1.3+i*1.1,1.5,-1.87),rotation=(math.pi/2,0,0));bpy.context.object.data.body=label;bpy.context.object.data.size=.11;bpy.context.object.data.materials.append(gold)
+bpy.ops.object.text_add(location=P(-1.45,2.8,-2.40),rotation=(math.pi/2,0,0));bpy.context.object.data.body='SUN   LEAF   MOON';bpy.context.object.data.size=.16;bpy.context.object.data.materials.append(gold)
+ball('Specimen cover',P(2.05,2.83,-1.65),(.25,.25,.325),glass)
 bpy.ops.object.light_add(type='AREA',location=(-4,-7,9));bpy.context.object.data.energy=1600;bpy.context.object.data.size=6
 bpy.ops.object.camera_add(location=(0,-17,4));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,3.25))-cam.location).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=cam;bpy.context.scene.world.color=(.25,.3,.2)
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'blender'/'glass_garden.blend'));bpy.ops.export_scene.gltf(filepath=str(ROOT/'assets'/'glass_garden.glb'),export_format='GLB')

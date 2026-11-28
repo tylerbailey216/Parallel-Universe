@@ -48,6 +48,7 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
  document.querySelector('#gallery-prev').onclick=()=>select(index-1);document.querySelector('#gallery-next').onclick=()=>select(index+1);document.querySelectorAll('.gallery-dot').forEach((button,i)=>button.onclick=()=>select(i));
  async function navigate(screen){if(transition)return;transition=true;document.body.classList.add('changing-room');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:280));location.hash=screen;await new Promise(r=>setTimeout(r,80));document.body.classList.remove('changing-room');transition=false}
  enter.onclick=()=>navigate(routes[index]);
+ document.querySelector('#next-frame').onclick=()=>{document.querySelector('#complete').close();navigate(routes[Math.min(index+1,2)])};
  document.querySelector('#back-gallery').onclick=()=>navigate('gallery');document.querySelector('#complete-gallery').onclick=()=>{document.querySelector('#complete').close();navigate('gallery')};
  function route(){const wasActive=active;active=!routes.includes(location.hash.slice(1));document.body.dataset.screen=active?'gallery':'room';ui.inert=!active;
   for(const node of document.querySelectorAll('main,aside,footer,.zoom-control,#back-gallery,#motion'))node.inert=active;

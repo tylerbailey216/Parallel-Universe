@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.js';
+import {inscription} from './inscriptions.js';
 
 export function createGarden(){
  const scene=new T.Scene();scene.background=new T.Color('#18342e');scene.fog=new T.FogExp2('#b0c4a1',.014);const room=new T.Group();scene.add(room);
@@ -30,6 +31,13 @@ export function createGarden(){
  const shadow=new T.Group();room.add(shadow);const shadowMat=new T.MeshBasicMaterial({color:'#49604b',transparent:true,opacity:.34,depthWrite:false});
  for(let j=0;j<5;j++){const shape=new T.Mesh(new T.CircleGeometry(.3,16),shadowMat);shape.scale.set(1.3,.5,1);shape.position.set(-1.4+j*.5,1+j*.2,-2.711);shape.rotation.z=.4;shadow.add(shape)}
  const unease={lookedAway:false,changed:false};
+ // The specimen opens by reading the plaque, then touching the matching tags.
+ const clue=inscription('☀   ❧   ☾',1.9,.56);clue.position.set(-.65,2.85,-2.45);clue.name='Garden inscription';room.add(clue);
+ const symbols=['☾','❧','☀'],tagGroups=[];
+ for(let i=0;i<3;i++){const g=new T.Group();g.position.set(-1.1+i*1.1,1.55,-1.95);g.name='Garden tag '+i;room.add(g);box(.52,.48,.12,mint,0,0,0,g);const label=inscription(symbols[i],.43,.38);label.position.z=.07;g.add(label);g.traverse(o=>{if(o.isMesh)o.userData.action='garden-tag-'+i});tagGroups.push(g)}
+ const cloche=ball(.25,new T.MeshStandardMaterial({color:'#dcebd2',transparent:true,opacity:.3,roughness:.2,metalness:.15,depthWrite:false}),2.05,2.83,-1.65);cloche.scale.set(1,1.3,1);cloche.userData.action='sealed-seed';
+ let sequence=0,opened=false;try{opened=JSON.parse(localStorage.getItem('parallel-garden-mechanism-v1')||'false')===true}catch{}
+ function saveMechanism(){try{localStorage.setItem('parallel-garden-mechanism-v1',JSON.stringify(opened))}catch{}}
  const items=[
   {name:'The amber beetle',icon:'✦',hint:'An amber visitor waits on the front edge of the planting bench.',p:[-.8,-.43,-.48],kind:'beetle'},
   {name:'A silver snail',icon:'◌',hint:'Look from the left, behind the narrow terracotta planter.',p:[2.8,-1.85,-1.8],kind:'snail',side:-1},
@@ -46,9 +54,12 @@ export function createGarden(){
   const target=ball(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);target.castShadow=false;g.traverse(o=>{if(o.isMesh)o.userData.item=i});
  }
  let saved;try{saved=JSON.parse(localStorage.getItem('parallel-garden-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);
- items.forEach((item,i)=>item.group.visible=!found.has(i));
+ if(found.has(3))opened=true;cloche.visible=!opened;items.forEach((item,i)=>item.group.visible=!found.has(i));
  return {id:'glass-garden',title:'The Glass Garden',chapter:'THE SECOND THRESHOLD',intro:'The light is warm. The shadows disagree.',saveKey:'parallel-garden-v1',scene,room,items,found,unease,
   tick(angle){if(found.size&&Math.abs(angle)>.7)unease.lookedAway=true;if(unease.lookedAway&&Math.abs(angle)<.18){unease.changed=true;shadow.position.x=.65;shadow.rotation.z=.13}},
-  reset(){unease.lookedAway=unease.changed=false;shadow.position.x=0;shadow.rotation.z=0}
+  canCollect(i){return i!==3||opened},blockedHint:'The seed is sealed under glass. Read the three symbols above the planting bench.',
+  interact(action){if(action==='sealed-seed')return {message:opened?'The specimen glass is open.':'The seed waits under glass. The plaque above the bench remembers the order.'};if(!action.startsWith('garden-tag-'))return null;const index=Number(action.slice(-1));if(opened)return {message:'The three tags have already released the specimen.'};const order=[2,1,0];if(index!==order[sequence]){sequence=0;tagGroups.forEach(g=>g.scale.setScalar(1));return {message:'The order slips away. Read the plaque from left to right.'}}sequence++;tagGroups[index].scale.setScalar(1.08);if(sequence===3){opened=true;cloche.visible=false;saveMechanism();return {message:'The specimen cover lifts. The clockwork seed is within reach.',cue:'lock'}}return {message:sequence===1?'The first tag settles. Two symbols remain.':'The second tag settles. One symbol remains.'}},
+  hintFor(i){return i===3&&!opened?'The plaque reads sun, leaf, moon. Touch the three botanical tags in that order.':items[i].hint},
+  reset(){unease.lookedAway=unease.changed=false;shadow.position.x=0;shadow.rotation.z=0;sequence=0;opened=false;cloche.visible=true;tagGroups.forEach(g=>g.scale.setScalar(1));saveMechanism()}
  };
 }

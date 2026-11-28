@@ -1,6 +1,16 @@
 # Parallel Universe
 
-Three playable framed 3D hidden-object puzzles: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Hints point toward an object and briefly enlarge it. Each room saves progress independently in this browser. Sound is optional and plays collection tones.
+Three playable framed 3D hidden-object puzzles: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Each room saves progress independently in this browser. Sound starts off; optional environmental audio leaves long stretches of silence.
+
+## Growing difficulty and atmosphere
+
+The Still Room teaches observation and side views. The Glass Garden adds a visual symbol sequence: read the plaque and tap the botanical tags in that order to release the clockwork seed's cover. The Last Lullaby adds dependencies: find the key and paper instructions, wind the moon-marked music box, then look away and return to reveal its final keepsake. Completion offers Next frame to follow this curve; every room remains freely accessible from the gallery.
+
+Hints become more specific on repeated requests, eventually helping with the viewing angle and object size. They do not automatically solve mechanisms. Wrong choices have readable feedback without timers or punishment sounds. Mechanism progress uses `parallel-garden-mechanism-v1` and `parallel-lullaby-mechanism-v1`; existing finds are retained, including previously collected gated keepsakes. Replay resets only the selected room.
+
+Sound is opt-in on each visit. The sound settings button opens a volume control; only that preference is remembered. Four supplied WAVs provide filtered, softly positioned creaks, a small metallic sound and a quiet mechanical lock cue. Ambient opportunities are 45–90 seconds apart, sometimes remain silent, and stop after three sounds per room visit. Clips never overlap and stop when muted, the room changes or the tab is hidden. Collection tones have been removed. Every required clue also exists visually or in text.
+
+`node tools/soundscape.cjs` checks audio scheduling and cancellation. `node tools/progression.cjs` plays the full difficulty curve on desktop and touch, checks intermediate saves and the ending, decodes the real WAVs, and checks phone audio settings. The original audio files remain unchanged. Blender companion scenes and GLB exports include the new tags, cover and music box. A dedicated materials, lighting and ornate-frame polish pass remains on the art agenda.
 
 ## The gallery
 

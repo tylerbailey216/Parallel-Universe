@@ -33,4 +33,6 @@ body[data-screen=room] #gallery-ui{display:none}
 }
 @media(max-width:799px) and (max-height:720px){body[data-screen=gallery] #world{top:calc(165px + var(--safe-top));height:calc(100dvh - 390px - var(--safe-top) - var(--safe-bottom));bottom:calc(225px + var(--safe-bottom))}.gallery-heading{top:calc(68px + var(--safe-top))}.gallery-heading h1{font-size:32px}.gallery-caption{bottom:calc(35px + var(--safe-bottom))}.gallery-caption h2{font-size:28px}.gallery-navigation{bottom:calc(187px + var(--safe-bottom))}}
 @media(prefers-reduced-motion:reduce){#threshold-veil{transition:none}}
+#sound-settings input{width:100%;margin:16px 0;display:block}#sound-settings label{font-size:14px;color:#c8b891}#audio-settings{font-size:20px;padding:5px 9px;min-width:32px}.gallery-heading p{max-width:370px}
+@media(max-width:399px){body[data-screen=room] .header-controls{gap:3px}body[data-screen=room] .header-controls button{font-size:9px;padding:7px 6px}#audio-settings{min-width:30px}}
 

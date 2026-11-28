@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Parallel Universe — The Gallery</title><link rel="stylesheet" href="src/style.css"></head>
 <body data-screen="gallery">
 <canvas id="world" aria-label="Interactive three dimensional worlds within ornate frames"></canvas>
-<header><a class="brand" href="#gallery" aria-label="Parallel Universe gallery">PARALLEL <span>UNIVERSE</span></a><div class="header-controls"><button id="back-gallery">Gallery</button><button id="motion" aria-pressed="false">Motion off</button><button id="sound">Sound off</button></div></header>
+<header><a class="brand" href="#gallery" aria-label="Parallel Universe gallery">PARALLEL <span>UNIVERSE</span></a><div class="header-controls"><button id="back-gallery">Gallery</button><button id="motion" aria-pressed="false">Motion off</button><button id="sound" aria-pressed="false">Sound off</button><button id="audio-settings" aria-label="Sound settings">⋯</button></div></header>
 <section id="gallery-ui" aria-label="The gallery">
  <div class="gallery-heading"><div class="chapter">THE HOUSE BETWEEN WORLDS</div><h1>The Gallery</h1><p>Every frame holds a place. <br>Not every place wants to be found.</p></div>
  <nav class="gallery-navigation" aria-label="Choose a frame"><button id="gallery-prev" aria-label="Previous frame">‹</button><span id="gallery-position">1 / 3</span><button id="gallery-next" aria-label="Next frame">›</button></nav>
@@ -14,7 +14,8 @@
 <div class="zoom-control"><span>PEER CLOSER</span><input id="zoom" type="range" min="1" max="2.5" step="0.01" value="1" aria-label="Zoom into room"><output id="zoom-value">1.0×</output></div>
 <div class="gesture-help">Swipe to look · Pinch to explore · Tap to collect</div>
 <footer><div><span class="key">DRAG</span> to look inside <span class="separator">/</span> <span class="key">CLICK</span> to collect</div><div class="view"><button id="left" aria-label="Look left">‹</button><input id="angle" type="range" min="-1" max="1" step="0.01" value="0" aria-label="Viewing angle"><button id="right" aria-label="Look right">›</button><button id="reset">Reset view</button></div><span id="count">0 / 5 FOUND</span></footer>
-<dialog id="complete"><div class="eyebrow">THE FRAME REMEMBERS</div><h2>You found them.<br>But something found you.</h2><p>The still room has released its keepsakes.</p><div class="dialog-actions"><button id="complete-gallery">Return to gallery</button><button id="again">Enter again</button></div></dialog>
+<dialog id="complete"><div class="eyebrow">THE FRAME REMEMBERS</div><h2>You found them.<br>But something found you.</h2><p>The still room has released its keepsakes.</p><div class="dialog-actions"><button id="next-frame">Next frame</button><button id="complete-gallery">Return to gallery</button><button id="again">Enter again</button></div></dialog>
 
+<dialog id="sound-settings"><div class="eyebrow">LISTEN TO THE HOUSE</div><h2>Leave room for silence.</h2><p>Quiet, occasional sounds from somewhere beyond the frame. Long silences are part of the atmosphere.</p><label for="sound-volume">Sound volume</label><input id="sound-volume" type="range" min="0" max="100" value="35" aria-label="Sound volume"><p>Sound starts off. Use the Sound button to listen.</p><button id="close-audio">Return to the room</button></dialog>
 <div id="threshold-veil" aria-hidden="true"></div>
 <script type="module" src="src/game.js"></script></body></html>

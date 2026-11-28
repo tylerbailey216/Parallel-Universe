@@ -44,7 +44,10 @@ curve('Mobile crossbar',[P(-.35,2.8,-1),P(.25,3,-1),P(.85,2.8,-1)],rose);curve('
 for j in range(3):
  x=j*.5-.25;y=2.37-(j%2)*.12;curve('Mobile thread',[P(x,2.83,-1),P(x,y,-1)],gold,.01);ball('Hanging mobile bird',P(x,y,-1),(.135,.025,.063),ivory)
 box('Mobile bird beak',P(-.09,2.37,-1),(.08,.025,.035),gold);curve('Mobile bird wing',[P(-.27,2.4,-.97),P(-.35,2.54,-.97),P(-.17,2.43,-.97)],ivory,.025)
-for name,pos in [('Music-box key',(2,-.82,-.4)),('Porcelain button',(2.95,-1.7,-1.6)),('Paper bird',(-3,2.5,-1.9)),('Tiny slipper',(-1.8,-2.04,.55)),('Unwinding moon',(1.5,2.8,-1.6))]:ball('FIND_'+name,P(*pos),(.12,.08,.15),gold)
+for name,pos in [('Music-box key',(1.15,-.82,-.4)),('Porcelain button',(2.95,-1.7,-1.6)),('Paper bird',(-3,2.5,-1.9)),('Tiny slipper',(-1.8,-2.04,.55)),('Unwinding moon',(2.05,-.49,-.37))]:ball('FIND_'+name,P(*pos),(.12,.08,.15),gold)
+box('Moon-marked music box',P(2.05,-.72,-.37),(.67,.48,.28),rose)
+box('Music box lid',P(2.05,-.58,-.37),(.72,.52,.055),gold)
+bpy.ops.object.text_add(location=P(1.85,-.76,-.11),rotation=(math.pi/2,0,0));bpy.context.object.data.body='MOON';bpy.context.object.data.size=.12;bpy.context.object.data.materials.append(ivory)
 bpy.ops.object.light_add(type='AREA',location=(-4,-7,9));bpy.context.object.data.energy=1100;bpy.context.object.data.color=(.7,.8,1);bpy.context.object.data.size=6
 bpy.ops.object.light_add(type='POINT',location=P(1.5,.6,-.6));bpy.context.object.data.energy=40;bpy.context.object.data.color=(1,.65,.3)
 bpy.ops.object.camera_add(location=(0,-17,4));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,3.25))-cam.location).to_track_quat('-Z','Y').to_euler();bpy.context.scene.camera=cam;bpy.context.scene.world.color=(.12,.15,.23)

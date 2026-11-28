@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.js';
+import {inscription} from './inscriptions.js';
 
 export function createLullaby(){
  const scene=new T.Scene();scene.background=new T.Color('#1d263b');scene.fog=new T.FogExp2('#24304a',.02);const room=new T.Group();scene.add(room);
@@ -37,12 +38,15 @@ export function createLullaby(){
  for(let j=0;j<3;j++){tube([[j*.5-.5,.03,0],[j*.5-.5,-.35-(j%2)*.12,0]],gold,.01,mobile);ball(.09,ivory,j*.5-.5,-.43-(j%2)*.12,0,mobile).scale.set(1.5,.7,.25)}
  box(.08,.035,.025,gold,-.34,-.43,0,mobile);tube([[-.52,-.4,.03],[-.6,-.26,.03],[-.42,-.37,.03]],ivory,.025,mobile);
  const unease={lookedAway:false,changed:false};
+ const musicBox=new T.Group();musicBox.name='Nursery music box';musicBox.position.set(2.05,-.72,-.37);room.add(musicBox);box(.67,.28,.48,rose,0,0,0,musicBox);const lid=new T.Group();lid.position.set(0,.14,-.24);musicBox.add(lid);box(.72,.055,.52,gold,0,0,.24,lid);const emblem=inscription('☾',.30,.19,'#d8c594','#615063');emblem.position.set(0,0,.25);musicBox.add(emblem);musicBox.traverse(o=>{if(o.isMesh)o.userData.action='wind-music-box'});
+ let mechanism={opened:false,revealed:false};try{const saved=JSON.parse(localStorage.getItem('parallel-lullaby-mechanism-v1')||'{}');mechanism.opened=saved.opened===true;mechanism.revealed=saved.revealed===true&&mechanism.opened}catch{}
+ function saveMechanism(){try{localStorage.setItem('parallel-lullaby-mechanism-v1',JSON.stringify(mechanism))}catch{}}
  const items=[
-  {name:'The music-box key',icon:'⚿',hint:'The chest keeps a key just beyond the little lamp.',p:[2,-.82,-.4],kind:'key'},
+  {name:'The music-box key',icon:'⚿',hint:'The key rests on the left edge of the toy chest, near the lamp.',p:[1.15,-.82,-.4],kind:'key'},
   {name:'A porcelain button',icon:'◉',hint:'Peer from the left of the tall ivory cabinet post.',p:[2.95,-1.7,-1.6],kind:'button',side:-1},
   {name:'The paper bird',icon:'❧',hint:'Peer from the right of the curtain hanging near the left wall.',p:[-3,2.5,-1.9],kind:'bird',side:1},
   {name:'A tiny slipper',icon:'♧',hint:'Someone left a slipper on the rug beside the crib.',p:[-1.8,-2.04,.55],kind:'shoe'},
-  {name:'The unwinding moon',icon:'☾',hint:'A loose moon waits above the cabinet, beside the mobile.',p:[1.5,2.8,-1.6],kind:'moon'}
+  {name:'The unwinding moon',icon:'☾',hint:'The folded bird says: wind the box, look away, then return.',p:[2.05,-.49,-.37],kind:'moon'}
  ];
  for(const [i,it] of items.entries()){const g=new T.Group();g.position.set(...it.p);it.group=g;room.add(g);
   if(it.kind==='key'){ring(.08,.025,gold,0,.04,0,g);box(.028,.23,.035,gold,0,-.12,0,g);box(.1,.03,.035,gold,.03,-.21,0,g)}
@@ -52,9 +56,13 @@ export function createLullaby(){
   if(it.kind==='moon'){ring(.13,.04,gold,0,0,0,g);ball(.12,blue,.07,.04,.03,g).scale.z=.35}
   const target=ball(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);target.castShadow=false;g.traverse(o=>{if(o.isMesh)o.userData.item=i});
  }
- let saved;try{saved=JSON.parse(localStorage.getItem('parallel-lullaby-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);items.forEach((it,i)=>it.group.visible=!found.has(i));
+ let saved;try{saved=JSON.parse(localStorage.getItem('parallel-lullaby-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);if(found.has(4)){mechanism.opened=true;mechanism.revealed=true}if(mechanism.revealed){unease.changed=true;mobile.rotation.y=Math.PI}lid.rotation.x=mechanism.opened?-.9:0;
+ function sync(){items.forEach((it,i)=>it.group.visible=!found.has(i)&&(i!==4||mechanism.revealed))}sync();
  return {id:'last-lullaby',title:'The Last Lullaby',chapter:'THE THIRD THRESHOLD',intro:'The cradle is empty. Something is still listening.',saveKey:'parallel-lullaby-v1',scene,room,items,found,unease,
-  tick(angle){if(found.size&&Math.abs(angle)>.7)unease.lookedAway=true;if(unease.lookedAway&&Math.abs(angle)<.18&&!unease.changed){unease.changed=true;mobile.rotation.y=Math.PI}},
-  reset(){unease.lookedAway=unease.changed=false;mobile.rotation.y=0}
+  sync,onCollect(i){if(i===0)return 'The key fits the moon-marked music box. A folded bird may know its tune.';if(i===2)return 'The folded bird reads: wind the moon-marked box, look away, then return.'},canCollect(i){return i!==4||mechanism.revealed},blockedHint:'The moon is still inside the closed music box.',
+  interact(action){if(action!=='wind-music-box')return null;if(!found.has(0))return {message:'The music box has a small keyhole. Find its winding key.'};if(!found.has(2))return {message:'The key fits, but the tune is missing. The folded paper bird carries the instructions.'};if(mechanism.opened)return {message:mechanism.revealed?'The unwinding moon rests inside the open box.':'The box is wound. Look away from the mobile, then look back.'};mechanism.opened=true;unease.lookedAway=false;lid.rotation.x=-.9;saveMechanism();return {message:'The bird’s instructions read: look away, then return. The box is wound.',cue:'lock'}},
+  hintFor(i){if(i===4){if(!found.has(0))return 'Find the music-box key on the chest first.';if(!found.has(2))return 'The paper bird carries the winding instructions. Peer behind the left curtain.';if(!mechanism.opened)return 'Touch the small moon-marked music box on the chest to wind it.';if(!mechanism.revealed)return 'Peer far to one side, away from the mobile, then return to the center.'}return items[i].hint},
+  tick(angle){if(mechanism.opened&&Math.abs(angle)>.7)unease.lookedAway=true;if(mechanism.opened&&unease.lookedAway&&Math.abs(angle)<.18&&!mechanism.revealed){unease.changed=true;mobile.rotation.y=Math.PI;mechanism.revealed=true;sync();saveMechanism();return 'The mobile faces the other way. A loose moon waits inside the music box.'}},
+  reset(){unease.lookedAway=unease.changed=false;mobile.rotation.y=0;mechanism={opened:false,revealed:false};lid.rotation.x=0;saveMechanism();sync()}
  };
 }
