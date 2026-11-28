@@ -15,7 +15,8 @@ scene.add(new T.HemisphereLight('#b1c3a7','#281c10',2));let light=new T.SpotLigh
 light.shadow.bias=-.0002;light.shadow.normalBias=.025;
 // Gallery wall, panels, and the shadow of the monumental frame.
 box(36,20,.3,dark,0,3,-3.8,scene);for(let x=-14;x<15;x+=3){box(.025,14,.06,trim,x,2,-3.6,scene);box(2.7,.025,.06,trim,x+1.5,-1,-3.6,scene)}
-box(9.4,8.5,.35,black,0,1,-2.9);box(7.8,.2,4.1,wood,0,-2.35,-.9);box(7.8,6.4,.15,wallpaper,0,.85,-2.8);box(.14,6.4,4,wallpaper,-3.9,.85,-.8);box(.14,6.4,4,wallpaper,3.9,.85,-.8);box(7.8,.14,4,mat('#35493c'),0,4,-.8);
+// The backing must sit BEHIND the complete wall thickness, never on its front face.
+box(9.4,8.5,.2,black,0,1,-3.1).name='Room backing';box(7.8,.2,4.1,wood,0,-2.35,-.9);box(7.8,6.4,.15,wallpaper,0,.85,-2.8).name='Wallpaper back wall';box(.14,6.4,4,wallpaper,-3.9,.85,-.8);box(.14,6.4,4,wallpaper,3.9,.85,-.8);box(7.8,.14,4,mat('#35493c'),0,4,-.8);
 for(let x=-3.7;x<3.9;x+=.43)box(.018,6,.02,trim,x,.8,-2.69);
 for(let x=-3.8;x<3.8;x+=.5)box(.018,.012,4,trim,x,-2.24,-.8);
 // Layered gilded frame with repeating beads and sculpted corner ornaments.
@@ -70,15 +71,17 @@ let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}" aria-label="${it.name}${found.has(i)?', found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;try{localStorage.setItem('parallel-universe-v2',JSON.stringify([...found]))}catch{}}update();
 let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
+let panX=0,panY=0,currentPanX=0,currentPanY=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),slider=document.querySelector('#angle'),zoomSlider=document.querySelector('#zoom');
 function setAngle(v){angle=clamp(Number(v),-1,1);slider.value=angle}
-function setZoom(v){zoom=clamp(Number(v),1,2.5);zoomSlider.value=zoom;document.querySelector('#zoom-value').textContent=zoom.toFixed(1)+'×'}
+function setPan(x,y){const extent=clamp((zoom-1)/1.5,0,1);panX=clamp(x,-3.5*extent,3.5*extent);panY=clamp(y,-2.7*extent,2.7*extent)}
+function setZoom(v){zoom=clamp(Number(v),1,2.5);setPan(panX,panY);zoomSlider.value=zoom;document.querySelector('#zoom-value').textContent=zoom.toFixed(1)+'×';canvas.dataset.navigation=zoom>1.05?'pan':'look';document.querySelector('.zoom-control > span').textContent=zoom>1.05?'DRAG TO PAN':'PEER CLOSER'}
 slider.oninput=()=>setAngle(slider.value);zoomSlider.oninput=()=>setZoom(zoomSlider.value);
 document.querySelector('#left').onclick=()=>setAngle(angle-.3);document.querySelector('#right').onclick=()=>setAngle(angle+.3);
 let motion=false,baseline=null,motionTimer;
 const motionButton=document.querySelector('#motion');
 function stopMotion(){motion=false;baseline=null;clearTimeout(motionTimer);motionButton.textContent='Motion off';motionButton.setAttribute('aria-pressed','false')}
-document.querySelector('#reset').onclick=()=>{setAngle(0);vertical=0;setZoom(1);baseline=null};
+document.querySelector('#reset').onclick=()=>{setAngle(0);vertical=0;setZoom(1);setPan(0,0);baseline=null};
 motionButton.onclick=async()=>{
  if(motion){stopMotion();return}
  if(!window.isSecureContext||!window.DeviceOrientationEvent){message.textContent='Motion is unavailable here. Swipe to look around.';return}
@@ -99,12 +102,12 @@ addEventListener('orientationchange',()=>{baseline=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion()});
 addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowLeft')setAngle(angle-.12);if(e.key==='ArrowRight')setAngle(angle+.12);if(e.key==='+'||e.key==='=')setZoom(zoom+.15);if(e.key==='-')setZoom(zoom-.15)});
 const pointers=new Map();let gesture=null,gestureMoved=false;
-function beginGesture(){const p=[...pointers.values()];gesture={a:angle,v:vertical,z:zoom,x:p[0]?.x,y:p[0]?.y,d:p.length>1?Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y):0}}
+function beginGesture(){const p=[...pointers.values()],rect=canvas.getBoundingClientRect();gesture={a:angle,v:vertical,z:zoom,px:panX,py:panY,x:p[0]?.x,y:p[0]?.y,cx:p.length>1?(p[0].x+p[1].x)/2:p[0]?.x,cy:p.length>1?(p[0].y+p[1].y)/2:p[0]?.y,d:p.length>1?Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y):0,worldPerPixel:2*(camera.position.z+.8)*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(rect.height,1)}}
 canvas.onpointerdown=e=>{if(motion)stopMotion();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)gestureMoved=false;else gestureMoved=true;beginGesture();canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...pointers.values()];
- if(p.length>1){gestureMoved=true;let d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);if(gesture.d>8)setZoom(gesture.z*d/gesture.d)}
- else{let dx=p[0].x-gesture.x,dy=p[0].y-gesture.y;if(Math.hypot(dx,dy)>7)gestureMoved=true;setAngle(gesture.a+dx/190);vertical=clamp(gesture.v+dy/220,-1,1)}
+ if(p.length>1){gestureMoved=true;let d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);if(gesture.d>8)setZoom(gesture.z*d/gesture.d);setPan(gesture.px-((p[0].x+p[1].x)/2-gesture.cx)*gesture.worldPerPixel,gesture.py+((p[0].y+p[1].y)/2-gesture.cy)*gesture.worldPerPixel)}
+ else{let dx=p[0].x-gesture.x,dy=p[0].y-gesture.y;if(Math.hypot(dx,dy)>7)gestureMoved=true;if(gesture.z>1.05){setPan(gesture.px-dx*gesture.worldPerPixel,gesture.py+dy*gesture.worldPerPixel)}else{setAngle(gesture.a+dx/190);vertical=clamp(gesture.v+dy/220,-1,1)}}
 };
 const ray=new T.Raycaster();
 canvas.onpointerup=e=>{
@@ -125,11 +128,12 @@ function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rec
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
  const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
- camera.position.set(current*3.1,(mobile?2.1:2)+currentVertical*1.5,distance/currentZoom);camera.lookAt(mobile?current*1.1:1.8+current*.45,(mobile?1:1.4)+currentVertical*.7,-.8);
+ currentPanX+=(panX-currentPanX)*smooth;currentPanY+=(panY-currentPanY)*smooth;
+ camera.position.set(current*3.1+currentPanX,(mobile?2.1:2)+currentVertical*1.5+currentPanY,distance/currentZoom);camera.lookAt((mobile?current*1.1:1.8+current*.45)+currentPanX,(mobile?1:1.4)+currentVertical*.7+currentPanY,-.8);
  if(found.size>0&&Math.abs(current)>.7)unease.lookedAway=true;
  if(unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;portraitEyes.visible=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer, furnitureReady, unease };
+export { items, camera, renderer, furnitureReady, unease, room };
 
 

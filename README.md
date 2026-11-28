@@ -8,6 +8,8 @@ A playable 3D hidden-object prototype: **The Still Room**. Drag to peer around t
 
 The phone layout is designed for portrait screens, including 9:16, with safe-area spacing for notches and home indicators. Swipe across the scene to peer horizontally and vertically. Pinch to zoom smoothly from 1× to 2.5×, or use the Peer Closer slider. Tap keepsakes to collect. Reset view restores the overview. Desktop users can also scroll over the scene to zoom.
 
+While zoomed in, drag to pan the close-up horizontally and vertically. Two-finger movement pans while pinching. The angle slider, side buttons and optional motion controls still adjust the viewing perspective. Zooming back out recenters the pan; Reset view clears pan, angle and zoom. `node tools/camera-wall.cjs` checks zoomed panning at the angle limit, pan reversal/reset and the physical separation of the wallpaper from its backing. Those surfaces previously shared the exact same front depth, causing unintended z-fighting; the backing now sits behind the complete wall slab.
+
 Motion off/on enables optional device-orientation controls over HTTPS. Permission is requested only when the button is tapped. Hold the phone comfortably when enabling it; Reset view recalibrates. Touching the room turns motion off so touch remains predictable. Missing sensors, denied permission, and unsupported browsers retain touch controls. This uses in-game touch gestures; browser edge navigation remains controlled by the phone/browser.
 
 Validation: `node tools/smoke.cjs`, `node tools/collect.cjs`, and `node tools/mobile.cjs` with the local server running. Motion tests simulate sensor events and permission responses; physical iOS/Android motion feel still requires a device check.
