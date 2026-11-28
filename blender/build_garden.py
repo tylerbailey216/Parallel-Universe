@@ -36,8 +36,19 @@ for x in [-4.2,4.2]:
   for j in range(4):ball('Silver leaf',P(x+sx*(.1+j*.13),y+sy*(.5-j*.12),1.72),(.072,.03,.19),mint)
 def plant(x,y,z,h):
  cylinder('Terracotta pot',P(x,y+.24,z),.32,.48,terra);cylinder('Pot soil',P(x,y+.49,z),.28,.025,soil);curve('Stem',[P(x,y+.45,z),P(x-.1,y+h*.65,z),P(x+.07,y+h,z)],leaf)
- for j in range(5):
-  sign=1 if j%2 else -1;o=ball('Laurel leaf',P(x+sign*(.16+j*.025),y+.65+j*h*.13,z),(.3,.13,.09),leaf);o.rotation_euler.y=sign*.45
+ bpy.ops.mesh.primitive_torus_add(major_radius=.305,minor_radius=.035,major_segments=24,minor_segments=6,location=P(x,y+.47,z));bpy.context.object.name='Rolled terracotta rim';bpy.context.object.data.materials.append(terra)
+ for j in range(8):
+  sign=1 if j%2 else -1;angle=sign*(.95+(j%3)*.09);length=.35+(j%3)*.045;py=.58+j*max(.025,(h-.65)/7);vertices=[];faces=[]
+  for row in range(9):
+   t=row/8
+   for col in range(3):
+    u=col-1;lx=u*math.sin(math.pi*t)*.23*length*.85;ly=t*length;lz=math.sin(math.pi*t)*(.055+(1-abs(u))*.07)*length
+    vertices.append(P(x-.025+lx*math.cos(angle)-ly*math.sin(angle),y+py+lx*math.sin(angle)+ly*math.cos(angle),z+(j%3-1)*.045+lz))
+  for row in range(8):
+   for col in range(2):
+    a=row*3+col;faces.extend([(a,a+3,a+1),(a+1,a+3,a+4)])
+  mesh=bpy.data.meshes.new('Folded laurel blade');mesh.from_pydata(vertices,[],faces);o=bpy.data.objects.new('Sculpted laurel leaf',mesh);bpy.context.collection.objects.link(o);mesh.materials.append(leaf)
+  solid=o.modifiers.new('Leaf thickness','SOLIDIFY');solid.thickness=.004
 box('Planting bench',P(-.8,-.65,-1.05),(4.2,1.1,.14),mint)
 for x in [-2.65,1.05]:
  for z in [-1.4,-.7]:box('Bench leg',P(x,-1.47,z),(.09,.09,1.5),mint)

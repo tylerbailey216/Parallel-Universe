@@ -62,6 +62,12 @@ The frame refinement adds raised leaf reliefs, curling corner scrolls, stepped d
 
 The garden has softer daylight fill and textured limestone/terracotta. The nursery has quieter moonlight fill and grain, fabric and plaster variation. Materials are generated locally; no extra image downloads are needed. This is a frame and surface refinement, with further furniture, botanical forms and physical-device performance tuning still ahead.
 
+The garden now uses folded, tapered leaf geometry with restrained midribs, varied blade angles and rolled terracotta rims. These replace the original stacked oval leaves. `src/botanical.js` supplies the browser plants; the editable garden Blender scene and GLB have been regenerated with corresponding sculpted leaves.
+
+Static opaque detail is combined by material and shadow settings in `src/static-batch.js`, including the Blender furniture after loading. Collectibles, mechanism controls, the clock hand, mobile, portrait eyes, transparent surfaces and named wall/backing meshes keep independent identities. Geometry, UVs and normals are preserved; puzzle occlusion still uses the visible 3D surfaces. Exterior backdrops remain separate so gallery previews can hide them correctly. The Blender sources remain individually editable.
+
+At a fresh 405 × 720 portrait view, renderer calls (including shadows) changed from 985 to 128 in the Still Room, 469 to 160 in the garden, and 482 to 82 in the nursery. These are rendering-work measurements, not physical-phone frame-rate claims. Garden triangles also fell from 92,640 to 75,728 with the new foliage. `node tools/art-review.cjs` reports current counts and checks a 220-call room budget at portrait and desktop sizes. `node tools/discovery.cjs` verifies loaded/batched furniture and the actual side-view reveals; progression, camera, gallery and mobile regression tools check the player-facing behavior. Device frame rate, thermal behavior and speaker/headphone balance still need a physical phone check.
+
 Open `blender/frame_studies.blend` for the editable three-frame art kit, or regenerate with Blender `--background --python blender/build_frame_studies.py`. Its GLB is `assets/frame_studies.glb`. Native materials include procedural aged-metal bump; this companion kit is an art source, while the browser uses the JavaScript geometry. `node tools/art-review.cjs` captures all four scenes on desktop and portrait and reports render counts. Full progression and camera regression checks remain applicable.
 
 ## Mirrored saves

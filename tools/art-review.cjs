@@ -7,7 +7,7 @@ for(const viewport of [{width:405,height:720},{width:1440,height:1000}]){
   await p.screenshot({path:`.cache/art-${route}-${viewport.width}.png`});
   if(route!=='gallery'){
    const stats=await p.evaluate(async()=>{const {room,renderer}=await import('/src/game.js');const frames=[];room.traverse(o=>{if(o.name.startsWith('Carved frame'))frames.push(o.name)});return {frames,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}});
-   console.log(viewport.width,route,JSON.stringify(stats));if(stats.frames.length!==1)throw Error('Missing carved frame');
+   console.log(viewport.width,route,JSON.stringify(stats));if(stats.frames.length!==1)throw Error('Missing carved frame');if(stats.calls>220)throw Error('Room draw-call budget exceeded: '+stats.calls);
   }
  }
  if(errors.length)throw Error(errors.join('\n'));await p.close();

@@ -1,6 +1,7 @@
 import * as T from '../assets/three.module.js';
 import {surface,loadFurniture} from './room-detail.js';
 import {carvedFrame} from './frame-art.js';
+import {batchStatic} from './static-batch.js';
 import {createGallery} from './gallery.js';
 import {createGarden} from './garden.js';
 import {createLullaby} from './lullaby.js';
@@ -79,6 +80,7 @@ let items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go u
 let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]')}catch{saved=[]}let found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);let targets=[];
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}" aria-label="${it.name}${found.has(i)?', found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));activePuzzle?.sync?.();document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;gallery?.setProgress(found.size,currentId);document.querySelector('#hint').textContent=found.size===items.length?'Replay this room':'Reveal a whisper';try{localStorage.setItem(saveKey,JSON.stringify([...found]))}catch{}}update();
+hand.userData.dynamic=true;batchStatic(room);
 const hintSteps=new Map();
 let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
 let panX=0,panY=0,currentPanX=0,currentPanY=0;

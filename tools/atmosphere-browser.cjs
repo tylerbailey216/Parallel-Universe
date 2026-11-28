@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});
 for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
  const p=await browser.newPage({viewport});const requests=[],errors=[];p.on('request',r=>{if(r.url().includes('/assets/audio/'))requests.push(r.url())});p.on('pageerror',e=>errors.push(e.message));
- await p.goto('http://127.0.0.1:8766/#gallery');await p.waitForTimeout(400);if(requests.length)throw Error('Atmosphere loaded before opt-in');
+ await p.goto('http://127.0.0.1:8766/#gallery');await p.evaluate(async()=>{await (await import('/src/game.js')).furnitureReady});if(requests.length)throw Error('Atmosphere loaded before opt-in');
  // Use the real audio engine with a manual timer driver, avoiding minute-long test waits.
  await p.evaluate(async()=>{
   const {createSoundscape}=await import('/src/soundscape.js');const timers=new Map();let clock=0,next=0;const button=document.createElement('button');button.id='audio-test-enable';button.textContent='Enable test audio';document.body.append(button);
@@ -19,7 +19,7 @@ for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
  }
  await p.evaluate(async()=>{await window.audioTest.button.onclick();window.audioTest.audio.dispose();document.querySelector('#audio-test-enable').remove()});
  if(new Set(requests).size!==4)throw Error('Expected four lazy-loaded beds');
- await p.locator('#audio-settings').click();await p.screenshot({path:`.cache/atmosphere-settings-${viewport.width}.png`});const dialog=await p.locator('#sound-settings').boundingBox();if(dialog.y<0||dialog.y+dialog.height>viewport.height)throw Error('Sound settings clipped');
+ if(errors.length)throw Error(errors.join('\n'));await p.locator('#audio-settings').click();await p.locator('#sound-settings').waitFor({state:'visible'});await p.screenshot({path:`.cache/atmosphere-settings-${viewport.width}.png`});const dialog=await p.locator('#sound-settings').boundingBox();if(!dialog||dialog.y<0||dialog.y+dialog.height>viewport.height)throw Error('Sound settings clipped');
  if(errors.length)throw Error(errors.join('\n'));await p.close();
 }
 const p=await browser.newPage({viewport:{width:405,height:720}});await p.addInitScript(()=>Math.random=()=>.8);await p.goto('http://127.0.0.1:8766/#still-room');await p.locator('#sound').click();

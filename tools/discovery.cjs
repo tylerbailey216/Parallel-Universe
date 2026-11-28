@@ -3,8 +3,8 @@ const {chromium}=require('playwright');
  const b=await chromium.launch({channel:'msedge',headless:true});
  for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
   const p=await b.newPage({viewport});await p.goto('http://127.0.0.1:8766/#still-room');await p.evaluate(()=>localStorage.clear());await p.reload();
-  const meshes=await p.evaluate(async()=>{let g=await (await import('/src/game.js')).furnitureReady;return {name:g.name,count:g.children.length}});
-  if(meshes.name!=='Blender-crafted furniture'||meshes.count<20)throw Error('Blender furniture did not load');
+  const meshes=await p.evaluate(async()=>{let g=await (await import('/src/game.js')).furnitureReady;return {name:g.name,count:g.children.length,sourceCount:g.userData.sourceMeshCount}});
+  if(meshes.name!=='Blender-crafted furniture'||meshes.sourceCount<20||meshes.count>5)throw Error('Blender furniture did not load or batch');
   async function angle(value){await p.locator('#angle').fill(String(value));await p.locator('#angle').dispatchEvent('input');await p.waitForTimeout(800)}
   async function clickItem(i){let pt=await p.evaluate(async i=>{const {items,camera}=await import('/src/game.js'),{Vector3}=await import('/assets/three.module.js'),v=items[i].group.getWorldPosition(new Vector3()).project(camera),r=document.querySelector('canvas').getBoundingClientRect();return {x:r.left+(v.x+1)*r.width/2,y:r.top+(1-v.y)*r.height/2}},i);await p.mouse.click(pt.x,pt.y)}
   await angle(0);

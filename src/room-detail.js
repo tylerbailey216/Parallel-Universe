@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.js';
+import {batchStatic} from './static-batch.js';
 
 // Deterministic painted surfaces keep the room independent of external downloads.
 export function surface(kind){
@@ -17,5 +18,5 @@ export async function loadFurniture(parent,materials){
  // World-aligned UVs allow the same walnut grain across separate carved pieces.
  const uv=[];for(let i=0;i<part.positions.length;i+=3)uv.push(part.positions[i]*.6,part.positions[i+1]*.6+part.positions[i+2]*.3);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  const mesh=new T.Mesh(geo,materials[part.material]||materials.Walnut);mesh.name=part.name;mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)}
- parent.add(group);return group;
+ group.userData.sourceMeshCount=group.children.length;batchStatic(group,{allowNames:true});parent.add(group);return group;
 }

@@ -2,6 +2,8 @@ import * as T from '../assets/three.module.js';
 import {inscription} from './inscriptions.js';
 import {carvedFrame} from './frame-art.js';
 import {surface} from './room-detail.js';
+import {batchStatic} from './static-batch.js';
+import {laurel} from './botanical.js';
 
 export function createGarden(){
  const scene=new T.Scene();scene.background=new T.Color('#18342e');scene.fog=new T.FogExp2('#b0c4a1',.014);const room=new T.Group();scene.add(room);
@@ -22,7 +24,7 @@ export function createGarden(){
  for(let y of [-1.3,.4,2.2])box(7.7,.05,.10,mint,0,y,-2.65);
  for(const [offset,t,depth] of [[0,.22,.45],[.22,.07,.5],[-.19,.06,.48],[.34,.045,.3]]){let w=8.6+offset*2,h=7+offset*2;for(let y of [1-h/2,1+h/2])box(w,t,depth,mint,0,y,1.36);for(let x of [-w/2,w/2])box(t,h,depth,mint,x,1,1.36)}
  for(let x of [-4.2,4.2])for(let y of [-2.4,4.4]){const sx=-Math.sign(x),sy=-Math.sign(y-1);tube([[x+sx*.65,y,1.67],[x+sx*.32,y+sy*.05,1.75],[x+sx*.18,y+sy*.35,1.75],[x,y+sy*.65,1.67]],gold,.035);for(let j=0;j<4;j++){let o=ball(.12,mint,x+sx*(.1+j*.13),y+sy*(.5-j*.12),1.72);o.scale.set(.6,1.6,.25);o.rotation.z=sx*sy*.7}}
- function plant(x,y,z,height,seed=0){cylinder(.32,.23,.48,terra,x,y+.24,z);cylinder(.28,.28,.025,soil,x,y+.49,z);tube([[x,y+.45,z],[x-.1,y+height*.65,z],[x+.07,y+height,z]],leaf,.025);for(let j=0;j<5;j++){const s=j%2?1:-1,yy=y+.65+j*height*.13,o=ball(.22,j%2?leaf:pale,x+s*(.16+j*.025),yy,z);o.scale.set(1.4,.42,.6);o.rotation.z=s*.45+seed*.1}}
+ function plant(x,y,z,height,seed=0){return laurel(room,{x,y,z,height,seed,terra,soil,leaf,pale})}
  box(4.2,.14,1.1,sage,-.8,-.65,-1.05);for(let x of [-2.65,1.05])for(let z of [-1.4,-.7])box(.09,1.5,.09,mint,x,-1.47,z);
  for(let j=0;j<5;j++)plant(-2.35+j*.8,-.57,-1.1,.8+(j%3)*.25,j);
  plant(-3,-2.2,-1.7,2.2);plant(3.25,-2.2,-1.7,2.7);
@@ -59,6 +61,7 @@ export function createGarden(){
  }
  let saved;try{saved=JSON.parse(localStorage.getItem('parallel-garden-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);
  if(found.has(3))opened=true;cloche.visible=!opened;items.forEach((item,i)=>item.group.visible=!found.has(i));
+ batchStatic(room);
  return {id:'glass-garden',title:'The Glass Garden',chapter:'THE SECOND THRESHOLD',intro:'The light is warm. The shadows disagree.',saveKey:'parallel-garden-v1',scene,room,items,found,unease,
   tick(angle){if(found.size&&Math.abs(angle)>.7)unease.lookedAway=true;if(unease.lookedAway&&Math.abs(angle)<.18){unease.changed=true;shadow.position.x=.65;shadow.rotation.z=.13}},
   canCollect(i){return i!==3||opened},blockedHint:'The seed is sealed under glass. Read the three symbols above the planting bench.',

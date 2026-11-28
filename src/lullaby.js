@@ -2,6 +2,7 @@ import * as T from '../assets/three.module.js';
 import {inscription} from './inscriptions.js';
 import {carvedFrame} from './frame-art.js';
 import {surface} from './room-detail.js';
+import {batchStatic} from './static-batch.js';
 
 export function createLullaby(){
  const scene=new T.Scene();scene.background=new T.Color('#1d263b');scene.fog=new T.FogExp2('#24304a',.02);const room=new T.Group();scene.add(room);
@@ -62,6 +63,7 @@ export function createLullaby(){
  }
  let saved;try{saved=JSON.parse(localStorage.getItem('parallel-lullaby-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);if(found.has(4)){mechanism.opened=true;mechanism.revealed=true}if(mechanism.revealed){unease.changed=true;mobile.rotation.y=Math.PI}lid.rotation.x=mechanism.opened?-.9:0;
  function sync(){items.forEach((it,i)=>it.group.visible=!found.has(i)&&(i!==4||mechanism.revealed))}sync();
+ batchStatic(room);
  return {id:'last-lullaby',title:'The Last Lullaby',chapter:'THE THIRD THRESHOLD',intro:'The cradle is empty. Something is still listening.',saveKey:'parallel-lullaby-v1',scene,room,items,found,unease,
   sync,onCollect(i){if(i===0)return 'The key fits the moon-marked music box. A folded bird may know its tune.';if(i===2)return 'The folded bird reads: wind the moon-marked box, look away, then return.'},canCollect(i){return i!==4||mechanism.revealed},blockedHint:'The moon is still inside the closed music box.',
   interact(action){if(action!=='wind-music-box')return null;if(!found.has(0))return {message:'The music box has a small keyhole. Find its winding key.'};if(!found.has(2))return {message:'The key fits, but the tune is missing. The folded paper bird carries the instructions.'};if(mechanism.opened)return {message:mechanism.revealed?'The unwinding moon rests inside the open box.':'The box is wound. Look away from the mobile, then look back.'};mechanism.opened=true;unease.lookedAway=false;lid.rotation.x=-.9;saveMechanism();return {message:'The bird’s instructions read: look away, then return. The box is wound.',cue:'lock'}},
