@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});const p=await b.newPage({viewport:{width:405,height:720},hasTouch:true,isMobile:true});let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8766');await p.waitForTimeout(800);
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});const p=await b.newPage({viewport:{width:405,height:720},hasTouch:true,isMobile:true});let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8766/#still-room');await p.waitForTimeout(800);
 const rect=await p.locator('#world').boundingBox();if(rect.height<200)throw Error('Stage too short');
 const gesture=async(type,id,x,y)=>p.locator('#world').dispatchEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true});
 // Synthetic pointer capture isn't available for injected events; real mouse capture is tested separately.

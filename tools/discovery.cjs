@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
-  const p=await b.newPage({viewport});await p.goto('http://127.0.0.1:8766');await p.evaluate(()=>localStorage.clear());await p.reload();
+  const p=await b.newPage({viewport});await p.goto('http://127.0.0.1:8766/#still-room');await p.evaluate(()=>localStorage.clear());await p.reload();
   const meshes=await p.evaluate(async()=>{let g=await (await import('/src/game.js')).furnitureReady;return {name:g.name,count:g.children.length}});
   if(meshes.name!=='Blender-crafted furniture'||meshes.count<20)throw Error('Blender furniture did not load');
   async function angle(value){await p.locator('#angle').fill(String(value));await p.locator('#angle').dispatchEvent('input');await p.waitForTimeout(800)}

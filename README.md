@@ -2,6 +2,14 @@
 
 A playable 3D hidden-object prototype: **The Still Room**. Drag to peer around the gilded frame, or use the angle slider / arrow keys. Click five misplaced keepsakes. Hints point toward an object and briefly enlarge it. Progress is stored on this browser; Enter again resets the puzzle. Sound is optional and plays collection tones.
 
+## The gallery
+
+The default screen is now a 3D gallery with three framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to enter The Still Room. The Glass Garden and The Last Lullaby are visual teasers for future puzzles; their dialogs clearly state that they are not playable yet.
+
+The Gallery button returns from the room without losing browser-local progress. The completion dialog also offers Return to gallery. A completed Still Room gains a gold seal and warm glow, the gallery count changes to 1 / 3, and its entry button becomes Revisit the frame. Replaying the puzzle clears that completion when Enter again is selected. Hash routes `#gallery` and `#still-room` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
+
+`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, both teaser dialogs, room entry/return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
+
 ## Play locally
 
 ### Portrait / phone controls
@@ -21,6 +29,8 @@ From this folder run `python -m http.server 8766 --bind 127.0.0.1`, then visit h
 Open `blender/still_room.blend` in Blender 5.2. Regenerate with `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python blender/build_room.py`. The script creates named furniture, materials and FIND_ objects, then exports `assets/still_room.glb` and `assets/furniture.json`.
 
 The browser now loads the Blender-authored desk and tufted chair from furniture.json, including evaluated bevels, turned legs, inset drawers and brass details. The JSON is a small static mesh interchange format used by src/room-detail.js; the complete GLB remains available for Blender/other engines. Procedural furniture is retained as a fallback if that download fails. Room architecture and props still use the browser scene in src/game.js; the companion Blender scene is not a complete visual match. Browser walnut, fabric and wallpaper surfaces are generated locally without external texture downloads.
+
+`blender/gallery.blend` is an editable gallery companion with three frames, preview set pieces, and an instance of the room artwork. Regenerate using Blender with `--background --python blender/build_gallery.py` after generating still_room.blend. Runtime gallery art and navigation are in src/gallery.js; the native gallery scene is an art starting point rather than a rendered asset used by the browser.
 
 ## Art direction
 

@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  const p=await b.newPage({viewport:{width:405,height:720},hasTouch:true,isMobile:true});
- await p.goto('http://127.0.0.1:8766');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(700);
+ await p.goto('http://127.0.0.1:8766/#still-room');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(700);
  for(let i=0;i<5;i++){
   let collected=false;
   for(let angle of [0,-1,1,-.5,.5]){

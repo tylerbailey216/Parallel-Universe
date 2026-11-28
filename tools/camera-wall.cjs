@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
-  const p=await b.newPage({viewport});let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8766');
+  const p=await b.newPage({viewport});let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8766/#still-room');
   await p.evaluate(async()=>{await (await import('/src/game.js')).furnitureReady});
   const camera=()=>p.evaluate(async()=>{const {camera}=await import('/src/game.js');return {x:camera.position.x,y:camera.position.y,z:camera.position.z}});
   await p.locator('#angle').fill('1');await p.locator('#angle').dispatchEvent('input');await p.locator('#zoom').fill('2.5');await p.locator('#zoom').dispatchEvent('input');await p.waitForTimeout(900);

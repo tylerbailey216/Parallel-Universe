@@ -1,5 +1,7 @@
 import * as T from '../assets/three.module.js';
 import {surface,loadFurniture} from './room-detail.js';
+import {createGallery} from './gallery.js';
+let gallery;
 const canvas=document.querySelector('#world'),scene=new T.Scene();scene.background=new T.Color('#111c18');scene.fog=new T.FogExp2('#111c18',.027);
 const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
 const camera=new T.PerspectiveCamera(37,1,.1,80);const room=new T.Group();scene.add(room);
@@ -69,7 +71,7 @@ for(let i=0;i<3;i++){let p=box(.6,.025,.4,cream,-.65+i*.03,-.52+i*.03,-.75);p.ro
 const items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go unanswered.',p:[-1.3,-.4,-.25],kind:'key'},{name:'A crimson heart',icon:'♥',hint:'Peer from the left of the wooden pillar beside the books.',p:[3.18,-.65,-1.4],kind:'heart',side:-1},{name:'The wandering moth',icon:'✧',hint:'Peer from the right of the hanging brass weight, high on the left wall.',p:[-3.38,2.7,-1.9],kind:'moth',side:1},{name:'A glass eye',icon:'◉',hint:'Someone is watching from beneath the desk.',p:[-1.7,-1.9,-1],kind:'eye'},{name:'The little moon',icon:'☾',hint:'A sliver of moon has settled on the upper shelf.',p:[2.63,2.65,-1.75],kind:'moon'}];
 let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);let targets=[];
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
-const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}" aria-label="${it.name}${found.has(i)?', found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;try{localStorage.setItem('parallel-universe-v2',JSON.stringify([...found]))}catch{}}update();
+const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}" aria-label="${it.name}${found.has(i)?', found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;gallery?.setProgress(found.size);try{localStorage.setItem('parallel-universe-v2',JSON.stringify([...found]))}catch{}}update();
 let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
 let panX=0,panY=0,currentPanX=0,currentPanY=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),slider=document.querySelector('#angle'),zoomSlider=document.querySelector('#zoom');
@@ -100,10 +102,10 @@ addEventListener('deviceorientation',e=>{
 });
 addEventListener('orientationchange',()=>{baseline=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion()});
-addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowLeft')setAngle(angle-.12);if(e.key==='ArrowRight')setAngle(angle+.12);if(e.key==='+'||e.key==='=')setZoom(zoom+.15);if(e.key==='-')setZoom(zoom-.15)});
+addEventListener('keydown',e=>{if(gallery?.active||e.target.matches('input,button'))return;if(e.key==='ArrowLeft')setAngle(angle-.12);if(e.key==='ArrowRight')setAngle(angle+.12);if(e.key==='+'||e.key==='=')setZoom(zoom+.15);if(e.key==='-')setZoom(zoom-.15)});
 const pointers=new Map();let gesture=null,gestureMoved=false;
 function beginGesture(){const p=[...pointers.values()],rect=canvas.getBoundingClientRect();gesture={a:angle,v:vertical,z:zoom,px:panX,py:panY,x:p[0]?.x,y:p[0]?.y,cx:p.length>1?(p[0].x+p[1].x)/2:p[0]?.x,cy:p.length>1?(p[0].y+p[1].y)/2:p[0]?.y,d:p.length>1?Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y):0,worldPerPixel:2*(camera.position.z+.8)*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(rect.height,1)}}
-canvas.onpointerdown=e=>{if(motion)stopMotion();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)gestureMoved=false;else gestureMoved=true;beginGesture();canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerdown=e=>{if(gallery?.active)return;if(motion)stopMotion();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)gestureMoved=false;else gestureMoved=true;beginGesture();canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...pointers.values()];
  if(p.length>1){gestureMoved=true;let d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);if(gesture.d>8)setZoom(gesture.z*d/gesture.d);setPan(gesture.px-((p[0].x+p[1].x)/2-gesture.cx)*gesture.worldPerPixel,gesture.py+((p[0].y+p[1].y)/2-gesture.cy)*gesture.worldPerPixel)}
@@ -114,19 +116,21 @@ canvas.onpointerup=e=>{
  if(!pointers.has(e.pointerId))return;
  if(!gestureMoved&&pointers.size===1){const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
  const hits=ray.intersectObjects(room.children,true),hit=hits.find(h=>h.object.visible&&h.object.parent.visible);
- if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;found.add(i);update();message.textContent=`${items[i].name} remembers your touch.`;tone(440+i*90);if(found.size===5)setTimeout(()=>{if(found.size===5&&!document.querySelector('#complete').open)document.querySelector('#complete').showModal()},700)}
+ if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;found.add(i);update();message.textContent=`${items[i].name} remembers your touch.`;tone(440+i*90);if(found.size===5)setTimeout(()=>{if(found.size===5&&!gallery?.active&&!document.querySelector('#complete').open)document.querySelector('#complete').showModal()},700)}
  else message.textContent='Nothing here… try looking a little further inside.';
  }
  pointers.delete(e.pointerId);if(pointers.size){gestureMoved=true;beginGesture()}else gesture=null;
 };
 function cancelPointer(e){pointers.delete(e.pointerId);gestureMoved=true;if(pointers.size)beginGesture();else gesture=null}
 canvas.onpointercancel=cancelPointer;canvas.onlostpointercapture=cancelPointer;
-canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom-e.deltaY*.0015)},{passive:false});
+canvas.addEventListener('wheel',e=>{if(gallery?.active)return;e.preventDefault();setZoom(zoom-e.deltaY*.0015)},{passive:false});
 document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){message.textContent='Every keepsake is accounted for.';return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;unease.lookedAway=unease.changed=false;portraitEyes.visible=false;hand.rotation.z=0;hintIndex=-1;message.textContent='The room is waiting again.'};
 let audio,on=false;function tone(f){if(!on)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1)}document.querySelector('#sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;document.querySelector('#sound').textContent=on?'Sound on':'Sound off';tone(220)};
+gallery=createGallery(renderer,room,{onEnter(){document.querySelector('#reset').click()},onLeave(){stopMotion();pointers.clear();gesture=null;const completion=document.querySelector('#complete');if(completion.open)completion.close();queueMicrotask(()=>gallery.refreshPreview())}});gallery.setProgress(found.size);
+furnitureReady.then(()=>gallery.refreshPreview());
 function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
-function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;if(gallery.active){gallery.render(dt,t);return}const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
  const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
  currentPanX+=(panX-currentPanX)*smooth;currentPanY+=(panY-currentPanY)*smooth;
  camera.position.set(current*3.1+currentPanX,(mobile?2.1:2)+currentVertical*1.5+currentPanY,distance/currentZoom);camera.lookAt((mobile?current*1.1:1.8+current*.45)+currentPanX,(mobile?1:1.4)+currentVertical*.7+currentPanY,-.8);
