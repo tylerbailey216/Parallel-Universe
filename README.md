@@ -16,7 +16,9 @@ From this folder run `python -m http.server 8766 --bind 127.0.0.1`, then visit h
 
 ## Blender
 
-Open `blender/still_room.blend` in Blender 5.2. Regenerate with `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python blender/build_room.py`. The script creates named furniture, materials and FIND_ objects, then exports assets/still_room.glb. This is an editable companion blockout; the current browser scene is procedural in src/game.js. GLB integration and detailed sculpted assets are future art passes.
+Open `blender/still_room.blend` in Blender 5.2. Regenerate with `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python blender/build_room.py`. The script creates named furniture, materials and FIND_ objects, then exports `assets/still_room.glb` and `assets/furniture.json`.
+
+The browser now loads the Blender-authored desk and tufted chair from furniture.json, including evaluated bevels, turned legs, inset drawers and brass details. The JSON is a small static mesh interchange format used by src/room-detail.js; the complete GLB remains available for Blender/other engines. Procedural furniture is retained as a fallback if that download fails. Room architecture and props still use the browser scene in src/game.js; the companion Blender scene is not a complete visual match. Browser walnut, fabric and wallpaper surfaces are generated locally without external texture downloads.
 
 ## Art direction
 
@@ -26,4 +28,6 @@ Ornate gilded portals in a faded green gallery; miniature walnut furniture, oxbl
 
 The working copy is D:\Parallel Universe. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to GitHub Pages when Pages is enabled for Actions. Expected play URL: https://tylerbailey216.github.io/Parallel-Universe/.
 
-This is the initial vertical slice: one puzzle, procedural art, no server accounts. Future passes can expand the gallery and replace blockout props with Blender-authored assets.
+This is one evolving puzzle with no server accounts. The heart hides behind a projecting library pillar and the moth behind a hanging brass weight. Both require a side view; raycasts respect physical occlusion. Hints move to the relevant viewing side. The portrait and clock quietly change after a collection and a look away; replay resets the moment. This revised arrangement uses browser-local save key `parallel-universe-v2`, so older prototype completions do not pre-complete the new puzzle.
+
+Run `node tools/discovery.cjs` to verify loaded Blender furniture, centered occlusion, side reveals, the look-away event and persistent progress at desktop and 9:16. Existing collection, touch and layout checks remain in tools/. Physical phone tuning remains an on-device follow-up.

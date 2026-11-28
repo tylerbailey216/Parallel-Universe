@@ -1,7 +1,7 @@
 """Run: blender --background --python blender/build_room.py
 Creates an editable companion blockout and exports GLB for future art passes.
 """
-import bpy, math, os
+import bpy, math, os, json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(use_global=False)
@@ -10,6 +10,10 @@ def material(name, color, metallic=0):
     s=m.node_tree.nodes.get('Principled BSDF'); s.inputs['Base Color'].default_value=(*color,1); s.inputs['Metallic'].default_value=metallic; s.inputs['Roughness'].default_value=.4 if metallic else .8
     return m
 gold=material('Antique gilding',(.55,.32,.09),.7); wood=material('Walnut',(.14,.065,.035)); wall=material('Faded verdigris',(.10,.19,.13)); velvet=material('Oxblood velvet',(.19,.035,.035))
+for m,scale,strength in [(wood,7,.12),(wall,40,.08),(velvet,130,.14)]:
+    nodes=m.node_tree.nodes;links=m.node_tree.links;noise=nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=scale
+    bump=nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=strength;bump.inputs['Distance'].default_value=.045
+    links.new(noise.outputs['Fac'],bump.inputs['Height']);links.new(bump.outputs['Normal'],nodes.get('Principled BSDF').inputs['Normal'])
 def cube(name, loc, scale, mat):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc); o=bpy.context.object; o.name=name; o.dimensions=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(mat)
     bevel=o.modifiers.new('Soft crafted edges','BEVEL'); bevel.width=.035; bevel.segments=3; o.modifiers.new('Weighted normals','WEIGHTED_NORMAL'); return o
@@ -34,17 +38,59 @@ for x in [-4.2,4.2]:
         o=cube('Corner cartouche',(x,-2.2,z),(.55,.12,.55),gold);o.rotation_euler.y=math.pi/4
         scroll(x+sx*.27,z+sz*.25,sx,sz,.85);scroll(x+sx*.67,z,sx,-sz,.65);scroll(x,z+sz*.67,-sx,sz,.65)
 for sign in [-1,1]:scroll(sign*.42,6.45,sign,1,.8);scroll(sign*.42,-.45,sign,-1,.65)
+furniture_before=set(bpy.data.objects)
 cube('Desk top',(-.6,.5,1.6),(3.5,1.3,.16),wood)
+cube('Desk edge inlay',(-.6,.5,1.53),(3.55,1.34,.035),gold)
+cube('Desk apron',(-.6,.5,1.33),(3.2,1.1,.3),wood)
+for x in [-1.4,.2]:
+    cube('Inset drawer',(x,-.065,1.33),(1.4,.07,.23),wood)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=.055,location=(x,-.12,1.33));bpy.context.object.data.materials.append(gold)
+def turned_leg(name,x,y,height):
+    profile=[(0,.10),(.06,.12),(.12,.07),(.25,.065),(.35,.11),(.45,.065),(.7,.045),(.85,.08),(1,.085)]
+    verts=[];faces=[];segments=16
+    for t,r in profile:
+        for i in range(segments):
+            a=i*math.tau/segments;verts.append((x+math.cos(a)*r,y+math.sin(a)*r,t*height))
+    for j in range(len(profile)-1):
+        for i in range(segments):
+            a=j*segments+i;b=j*segments+(i+1)%segments;faces.append((a,b,b+segments,a+segments))
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces);mesh.materials.append(wood);o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o)
+    for p in mesh.polygons:p.use_smooth=True
 for x in [-2.1,.9]:
-    for y in [0,1]:cube('Desk turned leg',(x,y,.8),(.12,.12,1.6),wood)
+    for y in [0,1]:turned_leg('Desk turned leg',x,y,1.52)
+cube('Chair seat frame',(-.5,-.9,1),(1.2,1.05,.14),wood)
+cube('Chair cushion',(-.5,-.9,1.12),(1.05,.92,.18),velvet)
+cube('Chair back frame',(-.5,-1.3,1.95),(1.2,.18,1.45),wood)
+cube('Chair back upholstery',(-.5,-1.42,1.95),(1.02,.12,1.26),velvet)
+for x in [-.82,-.5,-.18]:
+    for z in [1.65,1.98,2.3]:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10,ring_count=6,radius=.029,location=(x,-1.5,z));bpy.context.object.data.materials.append(gold)
+for x in [-1,0]:
+    for y in [-1.3,-.5]:turned_leg('Chair turned leg',x,y,1)
+    cube('Chair back post',(x,-1.3,1.85),(.075,.075,1.75),wood)
+# Export only crafted furnishings for the browser, with evaluated bevel geometry.
+runtime=[];deps=bpy.context.evaluated_depsgraph_get()
+for obj in set(bpy.data.objects)-furniture_before:
+    if obj.type!='MESH':continue
+    evaluated=obj.evaluated_get(deps);mesh=evaluated.to_mesh();mesh.calc_loop_triangles();positions=[];normals=[]
+    normal_matrix=obj.matrix_world.to_3x3().inverted().transposed()
+    for tri in mesh.loop_triangles:
+        for vi in tri.vertices:
+            vertex=mesh.vertices[vi];v=obj.matrix_world@vertex.co;n=normal_matrix@vertex.normal
+            positions.extend([round(v.x,5),round(v.z-2.25,5),round(-v.y-.3,5)]);normals.extend([round(n.x,5),round(n.z,5),round(-n.y,5)])
+    runtime.append({'name':obj.name,'material':obj.data.materials[0].name,'positions':positions,'normals':normals});evaluated.to_mesh_clear()
+(ROOT/'assets'/'furniture.json').write_text(json.dumps(runtime,separators=(',',':')))
 for x in [1.8,3.6]:cube('Bookcase side',(x,1.65,2),(.12,.7,4),wood)
 for z in [.1,1.1,2.2,3.3,4]:cube('Bookcase shelf',(2.7,1.65,z),(1.9,.8,.12),gold)
 for z in [.6,1.7,2.8,3.7]:
     for i in range(7):cube('Book',(2.02+i*.22,1.55,z),(.15,.4,.6+(i%3)*.08),[wood,velvet,wall][i%3])
-cube('Chair seat',(-.5,-.9,1),(1.1,1,.2),velvet);cube('Chair back',(-.5,-1.3,1.7),(1.1,.16,1.2),velvet)
-for x in [-1,0]:
-    for y in [-1.3,-.5]:cube('Chair leg',(x,y,.5),(.07,.07,1),wood)
-for name,loc in [('Brass key',(-.8,.1,1.75)),('Crimson heart',(3.4,1.4,1.3)),('Wandering moth',(-3.6,.8,4.8)),('Glass eye',(-1.7,.7,.3)),('Little moon',(2.6,1.5,4.3))]:
+cube('Recess behind pillar',(3.18,1.35,1.6),(.58,.13,.8),wood)
+cube('Projecting library pillar',(2.9,-.75,2.3),(.3,.32,4.5),wood)
+for z in [.09,4.58]:cube('Pillar capital',(2.9,-.75,z),(.42,.44,.13),gold)
+cube('Hanging brass weight',(-3.06,-.45,4.95),(.30,.18,.75),gold)
+for z in [5.48+i*.12 for i in range(7)]:
+    bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.012,major_segments=12,minor_segments=6,location=(-3.06,-.45,z),rotation=(math.pi/2,0,0));bpy.context.object.name='Weight chain';bpy.context.object.data.materials.append(gold)
+for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Crimson heart',(3.18,1.1,1.6)),('Wandering moth',(-3.38,1.6,4.95)),('Glass eye',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
 bpy.ops.object.light_add(type='AREA', location=(-3,-4,7));bpy.context.object.data.energy=1100;bpy.context.object.data.shape='DISK';bpy.context.object.data.size=5
 bpy.ops.object.camera_add(location=(0,-15,7));cam=bpy.context.object;cam.rotation_euler=(math.radians(75),0,0);bpy.context.scene.camera=cam

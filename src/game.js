@@ -1,19 +1,22 @@
 import * as T from '../assets/three.module.js';
+import {surface,loadFurniture} from './room-detail.js';
 const canvas=document.querySelector('#world'),scene=new T.Scene();scene.background=new T.Color('#111c18');scene.fog=new T.FogExp2('#111c18',.027);
 const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
 const camera=new T.PerspectiveCamera(37,1,.1,80);const room=new T.Group();scene.add(room);
 const mat=(c,metal=0)=>new T.MeshStandardMaterial({color:c,roughness:metal?.35:.82,metalness:metal});
 const wood=mat('#442b20'),dark=mat('#172c28'),gold=mat('#b48b41',.75),trim=mat('#6e613c',.5),cream=mat('#c0b694'),red=mat('#572e2b'),black=mat('#151c19');
+wood.map=surface('wood');red.map=surface('velvet');red.roughness=.95;
+const wallpaper=mat('#60725b');wallpaper.map=surface('wall');
 function box(w,h,d,m,x,y,z,parent=room){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function sphere(r,m,x,y,z,parent=room){let o=new T.Mesh(new T.SphereGeometry(r,20,14),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 function cyl(r1,r2,h,m,x,y,z,parent=room){let o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,24),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 function ring(r,t,m,x,y,z,parent=room){let o=new T.Mesh(new T.TorusGeometry(r,t,8,40),m);o.position.set(x,y,z);parent.add(o);return o}
 scene.add(new T.HemisphereLight('#b1c3a7','#281c10',2));let light=new T.SpotLight('#ffdca0',100,25,1,.65,1);light.position.set(-3,7,7);light.castShadow=true;light.shadow.mapSize.set(2048,2048);scene.add(light);scene.add(light.target);light.target.position.set(0,1,-1);let glow=new T.PointLight('#e6af5e',12,7);glow.position.set(-2,2.5,0);room.add(glow);
+light.shadow.bias=-.0002;light.shadow.normalBias=.025;
 // Gallery wall, panels, and the shadow of the monumental frame.
 box(36,20,.3,dark,0,3,-3.8,scene);for(let x=-14;x<15;x+=3){box(.025,14,.06,trim,x,2,-3.6,scene);box(2.7,.025,.06,trim,x+1.5,-1,-3.6,scene)}
-box(9.4,8.5,.35,black,0,1,-2.9);box(7.8,.2,4.1,wood,0,-2.35,-.9);box(7.8,6.4,.15,mat('#43594b'),0,.85,-2.8);box(.14,6.4,4,mat('#34483d'),-3.9,.85,-.8);box(.14,6.4,4,mat('#34483d'),3.9,.85,-.8);box(7.8,.14,4,mat('#35493c'),0,4,-.8);
+box(9.4,8.5,.35,black,0,1,-2.9);box(7.8,.2,4.1,wood,0,-2.35,-.9);box(7.8,6.4,.15,wallpaper,0,.85,-2.8);box(.14,6.4,4,wallpaper,-3.9,.85,-.8);box(.14,6.4,4,wallpaper,3.9,.85,-.8);box(7.8,.14,4,mat('#35493c'),0,4,-.8);
 for(let x=-3.7;x<3.9;x+=.43)box(.018,6,.02,trim,x,.8,-2.69);
-for(let x=-3.7;x<3.9;x+=.65)for(let y=-1.9;y<3.8;y+=.7){let a=box(.12,.12,.015,trim,x,y,-2.67);a.rotation.z=Math.PI/4}
 for(let x=-3.8;x<3.8;x+=.5)box(.018,.012,4,trim,x,-2.24,-.8);
 // Layered gilded frame with repeating beads and sculpted corner ornaments.
 for(const [offset,width,depth] of [[0,.28,.5],[.23,.09,.62],[-.21,.08,.58],[.37,.06,.38]]){let w=8.6+offset*2,h=7+offset*2;box(w,width,depth,gold,0,1+h/2,1.36);box(w,width,depth,gold,0,1-h/2,1.36);box(width,h,depth,gold,-w/2,1,1.36);box(width,h,depth,gold,w/2,1,1.36)}
@@ -39,19 +42,33 @@ let crest=box(.21,.32,.11,highlight,0,4.94,1.73);crest.rotation.z=Math.PI/4;
 // Bookcase, individually placed books and pottery.
 box(1.8,4.7,.7,wood,2.7,.1,-2.15);for(let y of [-2.1,-1,.3,1.6,2.4])box(1.9,.12,.9,trim,2.7,y,-2.05);for(let y of [-1.6,-.45,.85,1.95])for(let i=0;i<7;i++){let h=.48+((i*7)%5)*.085;let b=box(.16,h,.38,[red,dark,cream,wood][i%4],2.02+i*.22,y,-1.78);b.rotation.z=(i%3-1)*.08;box(.13,.025,.015,gold,b.position.x,y+h*.25,-1.58)}
 // Desk and upholstered chair.
+const furnitureBefore=new Set(room.children);
 box(3.6,.18,1.35,wood,-.6,-.65,-.8);for(let x of [-2.15,.95])for(let z of [-1.28,-.3]){cyl(.075,.12,1.5,wood,x,-1.48,z);sphere(.12,trim,x,-2.12,z)}box(3.2,.45,.85,wood,-.6,-.95,-.8);for(let x of [-1.4,.2])sphere(.065,gold,x,-.93,-.34);
 box(1.1,.2,1,red,-.45,-1.25,.55);box(1.1,1.2,.15,red,-.45,-.55,1);for(let x of [-1,.1]){box(.07,2,.07,wood,x,-1.1,1);box(.07,.9,.07,wood,x,-1.8,.1)}
+const fallbackFurniture=new T.Group();for(const child of [...room.children])if(!furnitureBefore.has(child))fallbackFurniture.add(child);room.add(fallbackFurniture);
+const furnitureReady=loadFurniture(room,{'Walnut':wood,'Antique gilding':gold,'Oxblood velvet':red}).then(group=>{fallbackFurniture.visible=false;return group}).catch(error=>{console.warn(error.message);return fallbackFurniture});
+// Deep wall niches and projecting pilasters make the heart and moth angle discoveries.
+box(.58,.8,.13,black,3.18,-.65,-1.65);box(.30,4.5,.32,wood,2.90,.05,.45);box(.42,.13,.44,trim,2.90,2.33,.45);box(.42,.13,.44,trim,2.90,-2.16,.45);
+box(.5,.7,.1,black,-3.38,2.7,-2.15);box(.30,.75,.18,trim,-3.06,2.7,.15);sphere(.07,gold,-3.06,3.14,.18);
+for(let y=3.23;y<4;y+=.12)ring(.055,.012,gold,-3.06,y,.15);
+ring(.09,.018,gold,-3.06,2.7,.255);box(.11,.012,.015,black,-3.06,2.7,.28);
+// Wainscoting and cornice give the miniature its own architectural depth.
+for(let y of [-1.25,3.72])box(7.7,.09,.12,trim,0,y,-2.62);
+for(let x=-3.7;x<3.8;x+=.8){box(.055,.8,.08,wood,x,-1.75,-2.6);box(.68,.04,.08,wood,x+.37,-2.12,-2.6)}
 // Oval portrait, mantle clock, lamp, rug, stacked letters.
 let portrait=sphere(.8,trim,-1.15,2.1,-2.55);portrait.scale.set(.8,1.25,.08);let face=sphere(.65,black,-1.15,2.1,-2.44);face.scale.set(.8,1.25,.08);sphere(.18,mat('#727967'),-1.15,2.27,-2.35).scale.set(.8,1.3,.3);sphere(.34,black,-1.15,1.84,-2.32).scale.set(1,1,.1);
+const portraitEyes=new T.Group();room.add(portraitEyes);for(const x of [-1.22,-1.10])sphere(.017,cream,x,2.30,-2.285,portraitEyes);portraitEyes.visible=false;
+const unease={lookedAway:false,changed:false};
+const dustGeo=new T.BufferGeometry(),dustPositions=[];for(let i=0;i<55;i++)dustPositions.push(Math.sin(i*127.1)*3.5,Math.cos(i*61.7)*2.6+1,Math.sin(i*47.3)*1.3-.4);dustGeo.setAttribute('position',new T.Float32BufferAttribute(dustPositions,3));const dust=new T.Points(dustGeo,new T.PointsMaterial({color:'#e4d0a2',size:.018,transparent:true,opacity:.24,depthWrite:false}));scene.add(dust);
 cyl(.22,.3,.09,gold,-1.85,-.49,-.9);cyl(.035,.035,.8,gold,-1.85,-.05,-.9);cyl(.25,.47,.43,cream,-1.85,.45,-.9);sphere(.06,cream,-1.85,.75,-.9);
 box(.8,.8,.24,wood,.55,-.15,-1.12);ring(.26,.03,gold,.55,-.08,-.97);let clock= new T.Mesh(new T.CircleGeometry(.25,32),cream);clock.position.set(.55,-.08,-.96);room.add(clock);box(.018,.19,.01,black,.55,0,-.94);let hand=box(.15,.018,.01,black,.62,-.08,-.94);
 box(3.4,.025,2,red,-.4,-2.22,-.1);for(let x of [-1.9,1.1])box(.035,.03,1.8,gold,x,-2.20,-.1);for(let z of [-.95,.75])box(3,.03,.035,gold,-.4,-2.20,z);
 for(let i=0;i<3;i++){let p=box(.6,.025,.4,cream,-.65+i*.03,-.52+i*.03,-.75);p.rotation.y=.2*i}
 // Objects have real depth. Side keepsakes sit behind foreground architecture.
-const items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go unanswered.',p:[-1.3,-.4,-.25],kind:'key'},{name:'A crimson heart',icon:'♥',hint:'Look right, beyond the bookcase edge.',p:[3.65,-.65,-1.45],kind:'heart',side:-.35},{name:'The wandering moth',icon:'✧',hint:'A moth waits high on the left wall. Look left.',p:[-3.52,2.7,-1.8],kind:'moth',side:.35},{name:'A glass eye',icon:'◉',hint:'Someone is watching from beneath the desk.',p:[-1.7,-1.9,-1],kind:'eye'},{name:'The little moon',icon:'☾',hint:'A sliver of moon has settled on the upper shelf.',p:[2.63,2.65,-1.75],kind:'moon'}];
-let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved:[]);let targets=[];
+const items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go unanswered.',p:[-1.3,-.4,-.25],kind:'key'},{name:'A crimson heart',icon:'♥',hint:'Peer from the left of the wooden pillar beside the books.',p:[3.18,-.65,-1.4],kind:'heart',side:-1},{name:'The wandering moth',icon:'✧',hint:'Peer from the right of the hanging brass weight, high on the left wall.',p:[-3.38,2.7,-1.9],kind:'moth',side:1},{name:'A glass eye',icon:'◉',hint:'Someone is watching from beneath the desk.',p:[-1.7,-1.9,-1],kind:'eye'},{name:'The little moon',icon:'☾',hint:'A sliver of moon has settled on the upper shelf.',p:[2.63,2.65,-1.75],kind:'moon'}];
+let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);let targets=[];
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
-const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;try{localStorage.setItem('parallel-universe-v1',JSON.stringify([...found]))}catch{}}update();
+const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}" aria-label="${it.name}${found.has(i)?', found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;try{localStorage.setItem('parallel-universe-v2',JSON.stringify([...found]))}catch{}}update();
 let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),slider=document.querySelector('#angle'),zoomSlider=document.querySelector('#zoom');
 function setAngle(v){angle=clamp(Number(v),-1,1);slider.value=angle}
@@ -102,14 +119,17 @@ canvas.onpointerup=e=>{
 function cancelPointer(e){pointers.delete(e.pointerId);gestureMoved=true;if(pointers.size)beginGesture();else gesture=null}
 canvas.onpointercancel=cancelPointer;canvas.onlostpointercapture=cancelPointer;
 canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom-e.deltaY*.0015)},{passive:false});
-document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){message.textContent='Every keepsake is accounted for.';return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side>0?.8:-.8);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;message.textContent='The room is waiting again.'};
+document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){message.textContent='Every keepsake is accounted for.';return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;unease.lookedAway=unease.changed=false;portraitEyes.visible=false;hand.rotation.z=0;hintIndex=-1;message.textContent='The room is waiting again.'};
 let audio,on=false;function tone(f){if(!on)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1)}document.querySelector('#sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;document.querySelector('#sound').textContent=on?'Sound on':'Sound off';tone(220)};
 function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
  const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
  camera.position.set(current*3.1,(mobile?2.1:2)+currentVertical*1.5,distance/currentZoom);camera.lookAt(mobile?current*1.1:1.8+current*.45,(mobile?1:1.4)+currentVertical*.7,-.8);
+ if(found.size>0&&Math.abs(current)>.7)unease.lookedAway=true;
+ if(unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;portraitEyes.visible=true;hand.rotation.z=-Math.PI/3}
+ dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer };
+export { items, camera, renderer, furnitureReady, unease };
 
 
