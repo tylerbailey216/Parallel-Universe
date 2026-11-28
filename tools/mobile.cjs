@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});const p=await b.newPage({viewport:{width:405,height:720},hasTouch:true,isMobile:true});let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://127.0.0.1:8766');await p.waitForTimeout(800);
+const rect=await p.locator('#world').boundingBox();if(rect.height<200)throw Error('Stage too short');
+const gesture=async(type,id,x,y)=>p.locator('#world').dispatchEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true});
+// Synthetic pointer capture isn't available for injected events; real mouse capture is tested separately.
+await p.evaluate(()=>{const c=document.querySelector('canvas');c.setPointerCapture=()=>{}});
+await gesture('pointerdown',1,130,rect.y+100);await gesture('pointermove',1,210,rect.y+125);await gesture('pointerup',1,210,rect.y+125);if(Number(await p.locator('#angle').inputValue())<.3)throw Error('Swipe failed');if(await p.locator('#objects li.found').count())throw Error('Drag collected an object');
+await gesture('pointerdown',1,130,rect.y+100);await gesture('pointerdown',2,230,rect.y+100);await gesture('pointermove',2,290,rect.y+100);await gesture('pointerup',2,290,rect.y+100);await gesture('pointerup',1,130,rect.y+100);if(Number(await p.locator('#zoom').inputValue())<1.5)throw Error('Pinch failed');
+await p.locator('#reset').click();if(await p.locator('#zoom').inputValue()!=='1')throw Error('Zoom reset failed');
+await p.evaluate(()=>{window.DeviceOrientationEvent=class{static async requestPermission(){return 'granted'}}});await p.locator('#motion').click();await p.evaluate(()=>{for(const gamma of [0,12]){let e=new Event('deviceorientation');Object.assign(e,{beta:40,gamma});window.dispatchEvent(e)}});if(Number(await p.locator('#angle').inputValue())<.4)throw Error('Motion failed');await p.locator('#motion').click();
+await p.evaluate(()=>{window.DeviceOrientationEvent.requestPermission=async()=>'denied'});await p.locator('#motion').click();if(!(await p.locator('#message').textContent()).includes('declined'))throw Error('Permission fallback failed');
+await p.locator('#reset').click();await p.waitForTimeout(900);await p.screenshot({path:'.cache/portrait-9x16.png'});
+for(const size of [{width:390,height:844},{width:360,height:640},{width:430,height:932}]){await p.setViewportSize(size);await p.waitForTimeout(200);if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Overflow');for(const id of ['#reset','#hint','#zoom','#motion']){let r=await p.locator(id).boundingBox();if(r.y<0||r.y+r.height>size.height)throw Error('Control offscreen '+id)} }
+if(errors.length)throw Error(errors.join('\n'));await b.close();console.log('PASS: portrait sizes, swipe, pinch, reset, simulated motion and denied permission fallback');})().catch(e=>{console.error(e);process.exit(1)});

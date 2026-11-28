@@ -4,6 +4,14 @@ A playable 3D hidden-object prototype: **The Still Room**. Drag to peer around t
 
 ## Play locally
 
+### Portrait / phone controls
+
+The phone layout is designed for portrait screens, including 9:16, with safe-area spacing for notches and home indicators. Swipe across the scene to peer horizontally and vertically. Pinch to zoom smoothly from 1× to 2.5×, or use the Peer Closer slider. Tap keepsakes to collect. Reset view restores the overview. Desktop users can also scroll over the scene to zoom.
+
+Motion off/on enables optional device-orientation controls over HTTPS. Permission is requested only when the button is tapped. Hold the phone comfortably when enabling it; Reset view recalibrates. Touching the room turns motion off so touch remains predictable. Missing sensors, denied permission, and unsupported browsers retain touch controls. This uses in-game touch gestures; browser edge navigation remains controlled by the phone/browser.
+
+Validation: `node tools/smoke.cjs`, `node tools/collect.cjs`, and `node tools/mobile.cjs` with the local server running. Motion tests simulate sensor events and permission responses; physical iOS/Android motion feel still requires a device check.
+
 From this folder run `python -m http.server 8766 --bind 127.0.0.1`, then visit http://127.0.0.1:8766. Serve over HTTP rather than opening index.html directly. The 3D engine is vendored in assets; Google Fonts is optional. Modern WebGL browser required.
 
 ## Blender

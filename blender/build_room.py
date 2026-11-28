@@ -19,6 +19,21 @@ for offset,width in [(0,.24),(.22,.08),(-.2,.07)]:
     w=8.5+offset*2; h=6.5+offset*2
     for z in [-.25-offset,6.25+offset]:cube('Frame horizontal',(0,-2.1,z),(w,width,.25),gold)
     for x in [-w/2,w/2]:cube('Frame upright',(x,-2.1,3),(.25,width,h),gold)
+def scroll(cx,cz,sx,sz,scale=1):
+    curve=bpy.data.curves.new('Carved scroll','CURVE');curve.dimensions='3D';curve.bevel_depth=.025;curve.bevel_resolution=3
+    spline=curve.splines.new('POLY');spline.points.add(48)
+    for i,point in enumerate(spline.points):
+        t=i/48;a=t*math.pi*3;r=.04+t*.43
+        point.co=(cx+math.cos(a)*r*sx*scale,-2.3,cz+math.sin(a)*r*sz*scale,1)
+    o=bpy.data.objects.new('Acanthus scroll',curve);bpy.context.collection.objects.link(o);o.data.materials.append(gold)
+    for i in range(14,45,6):
+        point=spline.points[i].co;bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=.12,location=point[:3]);leaf=bpy.context.object;leaf.name='Carved leaf';leaf.scale=(.43,.32,1.5);leaf.rotation_euler.y=i*.16*sx*sz;leaf.data.materials.append(gold)
+for x in [-4.2,4.2]:
+    for z in [-.2,6.2]:
+        sx=-1 if x>0 else 1;sz=-1 if z>3 else 1
+        o=cube('Corner cartouche',(x,-2.2,z),(.55,.12,.55),gold);o.rotation_euler.y=math.pi/4
+        scroll(x+sx*.27,z+sz*.25,sx,sz,.85);scroll(x+sx*.67,z,sx,-sz,.65);scroll(x,z+sz*.67,-sx,sz,.65)
+for sign in [-1,1]:scroll(sign*.42,6.45,sign,1,.8);scroll(sign*.42,-.45,sign,-1,.65)
 cube('Desk top',(-.6,.5,1.6),(3.5,1.3,.16),wood)
 for x in [-2.1,.9]:
     for y in [0,1]:cube('Desk turned leg',(x,y,.8),(.12,.12,1.6),wood)

@@ -18,8 +18,24 @@ for(let x=-3.8;x<3.8;x+=.5)box(.018,.012,4,trim,x,-2.24,-.8);
 // Layered gilded frame with repeating beads and sculpted corner ornaments.
 for(const [offset,width,depth] of [[0,.28,.5],[.23,.09,.62],[-.21,.08,.58],[.37,.06,.38]]){let w=8.6+offset*2,h=7+offset*2;box(w,width,depth,gold,0,1+h/2,1.36);box(w,width,depth,gold,0,1-h/2,1.36);box(width,h,depth,gold,-w/2,1,1.36);box(width,h,depth,gold,w/2,1,1.36)}
 for(let x=-4.1;x<4.2;x+=.22){sphere(.055,gold,x,4.51,1.69);sphere(.055,gold,x,-2.51,1.69)}for(let y=-2.3;y<4.5;y+=.22){sphere(.055,gold,-4.31,y,1.69);sphere(.055,gold,4.31,y,1.69)}
-for(let x of [-4.22,4.22])for(let y of [-2.43,4.43]){sphere(.22,gold,x,y,1.7);for(let a=0;a<8;a++){let o=sphere(.14,gold,x+Math.cos(a*.8)*.25,y+Math.sin(a*.8)*.3,1.68);o.scale.set(1,.5,.6)}}
-for(let x of [-.6,-.3,0,.3,.6]){let o=sphere(.24,gold,x,4.72+(.6-Math.abs(x))*.4,1.4);o.scale.set(.7,1.6,.4)}
+// Carved acanthus scrolls: raised stems, tapered leaves, dark recesses.
+const oldGold=mat('#75613a',.65),highlight=mat('#bd9e63',.65);
+function scroll(cx,cy,sx,sy,scale=1){
+ const points=[];
+ for(let i=0;i<=48;i++){let t=i/48,a=t*Math.PI*3,r=.04+t*.43;points.push(new T.Vector3(cx+Math.cos(a)*r*sx*scale,cy+Math.sin(a)*r*sy*scale,1.76));}
+ const stem=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),48,.025,6,false),highlight);room.add(stem);
+ for(let i=14;i<45;i+=6){let v=points[i],leaf=sphere(.12,gold,v.x,v.y,1.75);leaf.scale.set(.43,1.5,.32);leaf.rotation.z=-i*.16*sx*sy;}
+}
+for(let x of [-4.2,4.2])for(let y of [-2.4,4.4]){
+ const sx=-Math.sign(x),sy=y>1?-1:1;
+ let base=box(.62,.62,.12,oldGold,x,y,1.65);base.rotation.z=Math.PI/4;
+ scroll(x+sx*.27,y+sy*.25,sx,sy,.85);
+ scroll(x+sx*.67,y,sx,-sy,.65);
+ scroll(x,y+sy*.67,-sx,sy,.65);
+ let jewel=sphere(.11,highlight,x,y,1.85);jewel.scale.z=.5;
+}
+for(let sign of [-1,1]){scroll(sign*.42,4.64,sign,1,.8);scroll(sign*.42,-2.64,sign,-1,.65);}
+let crest=box(.21,.32,.11,highlight,0,4.94,1.73);crest.rotation.z=Math.PI/4;
 // Bookcase, individually placed books and pottery.
 box(1.8,4.7,.7,wood,2.7,.1,-2.15);for(let y of [-2.1,-1,.3,1.6,2.4])box(1.9,.12,.9,trim,2.7,y,-2.05);for(let y of [-1.6,-.45,.85,1.95])for(let i=0;i<7;i++){let h=.48+((i*7)%5)*.085;let b=box(.16,h,.38,[red,dark,cream,wood][i%4],2.02+i*.22,y,-1.78);b.rotation.z=(i%3-1)*.08;box(.13,.025,.015,gold,b.position.x,y+h*.25,-1.58)}
 // Desk and upholstered chair.
@@ -36,13 +52,64 @@ const items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go
 let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved:[]);let targets=[];
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');function update(){list.innerHTML=items.map((it,i)=>`<li class="${found.has(i)?'found':''}"><span class="icon">${it.icon}</span>${it.name}${found.has(i)?' ✓':''}</li>`).join('');items.forEach((it,i)=>it.group.visible=!found.has(i));document.querySelector('#count').textContent=`${found.size} / 5 FOUND`;try{localStorage.setItem('parallel-universe-v1',JSON.stringify([...found]))}catch{}}update();
-let angle=0,current=0,vertical=0,drag=null,moved=false,hintIndex=-1,hintUntil=0;const slider=document.querySelector('#angle');function setAngle(v){angle=Math.max(-1,Math.min(1,Number(v)));slider.value=angle}slider.oninput=()=>setAngle(slider.value);document.querySelector('#left').onclick=()=>setAngle(angle-.3);document.querySelector('#right').onclick=()=>setAngle(angle+.3);document.querySelector('#reset').onclick=()=>{setAngle(0);vertical=0};addEventListener('keydown',e=>{if(e.key==='ArrowLeft')setAngle(angle-.12);if(e.key==='ArrowRight')setAngle(angle+.12)});
-canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:angle};moved=false;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){if(Math.abs(e.clientX-drag.x)>5||Math.abs(e.clientY-drag.y)>5)moved=true;setAngle(drag.a+(e.clientX-drag.x)/240);vertical=Math.max(-.5,Math.min(.5,(e.clientY-drag.y)/400))}};
-const ray=new T.Raycaster();canvas.onpointerup=e=>{if(!moved){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);let hits=ray.intersectObjects(room.children,true);let hit=hits.find(h=>h.object.visible&&h.object.parent.visible);if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;found.add(i);update();message.textContent=`${items[i].name} remembers your touch.`;tone(440+i*90);if(found.size===5)setTimeout(()=>document.querySelector('#complete').showModal(),700)}else message.textContent='Nothing here… try looking a little further inside.'}drag=null};canvas.onpointercancel=()=>drag=null;
-document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){message.textContent='Every keepsake is accounted for.';return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side>0?.8:-.8);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);message.textContent='The room is waiting again.'};
+let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),slider=document.querySelector('#angle'),zoomSlider=document.querySelector('#zoom');
+function setAngle(v){angle=clamp(Number(v),-1,1);slider.value=angle}
+function setZoom(v){zoom=clamp(Number(v),1,2.5);zoomSlider.value=zoom;document.querySelector('#zoom-value').textContent=zoom.toFixed(1)+'×'}
+slider.oninput=()=>setAngle(slider.value);zoomSlider.oninput=()=>setZoom(zoomSlider.value);
+document.querySelector('#left').onclick=()=>setAngle(angle-.3);document.querySelector('#right').onclick=()=>setAngle(angle+.3);
+let motion=false,baseline=null,motionTimer;
+const motionButton=document.querySelector('#motion');
+function stopMotion(){motion=false;baseline=null;clearTimeout(motionTimer);motionButton.textContent='Motion off';motionButton.setAttribute('aria-pressed','false')}
+document.querySelector('#reset').onclick=()=>{setAngle(0);vertical=0;setZoom(1);baseline=null};
+motionButton.onclick=async()=>{
+ if(motion){stopMotion();return}
+ if(!window.isSecureContext||!window.DeviceOrientationEvent){message.textContent='Motion is unavailable here. Swipe to look around.';return}
+ try{
+  if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){message.textContent='Motion permission was declined. Swipe controls are ready.';return}
+  motion=true;baseline=null;motionButton.textContent='Motion on';motionButton.setAttribute('aria-pressed','true');message.textContent='Hold comfortably. Tilt gently to peer inside. Center view recalibrates.';
+  motionTimer=setTimeout(()=>{if(!baseline){stopMotion();message.textContent='No motion sensor detected. Swipe to look around.'}},3000);
+ }catch{stopMotion();message.textContent='Motion could not start. Swipe controls are ready.'}
+};
+addEventListener('deviceorientation',e=>{
+ if(!motion||e.beta===null||e.gamma===null||document.hidden)return;
+ const radians=(screen.orientation?.angle||0)*Math.PI/180;
+ const x=e.gamma*Math.cos(radians)+e.beta*Math.sin(radians),y=e.beta*Math.cos(radians)-e.gamma*Math.sin(radians);
+ if(!baseline){baseline={x,y,a:angle,v:vertical};clearTimeout(motionTimer)}
+ setAngle(baseline.a+(x-baseline.x)/22);vertical=clamp(baseline.v+(y-baseline.y)/35,-1,1);
+});
+addEventListener('orientationchange',()=>{baseline=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion()});
+addEventListener('keydown',e=>{if(e.target.matches('input,button'))return;if(e.key==='ArrowLeft')setAngle(angle-.12);if(e.key==='ArrowRight')setAngle(angle+.12);if(e.key==='+'||e.key==='=')setZoom(zoom+.15);if(e.key==='-')setZoom(zoom-.15)});
+const pointers=new Map();let gesture=null,gestureMoved=false;
+function beginGesture(){const p=[...pointers.values()];gesture={a:angle,v:vertical,z:zoom,x:p[0]?.x,y:p[0]?.y,d:p.length>1?Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y):0}}
+canvas.onpointerdown=e=>{if(motion)stopMotion();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)gestureMoved=false;else gestureMoved=true;beginGesture();canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...pointers.values()];
+ if(p.length>1){gestureMoved=true;let d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);if(gesture.d>8)setZoom(gesture.z*d/gesture.d)}
+ else{let dx=p[0].x-gesture.x,dy=p[0].y-gesture.y;if(Math.hypot(dx,dy)>7)gestureMoved=true;setAngle(gesture.a+dx/190);vertical=clamp(gesture.v+dy/220,-1,1)}
+};
+const ray=new T.Raycaster();
+canvas.onpointerup=e=>{
+ if(!pointers.has(e.pointerId))return;
+ if(!gestureMoved&&pointers.size===1){const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
+ const hits=ray.intersectObjects(room.children,true),hit=hits.find(h=>h.object.visible&&h.object.parent.visible);
+ if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;found.add(i);update();message.textContent=`${items[i].name} remembers your touch.`;tone(440+i*90);if(found.size===5)setTimeout(()=>{if(found.size===5&&!document.querySelector('#complete').open)document.querySelector('#complete').showModal()},700)}
+ else message.textContent='Nothing here… try looking a little further inside.';
+ }
+ pointers.delete(e.pointerId);if(pointers.size){gestureMoved=true;beginGesture()}else gesture=null;
+};
+function cancelPointer(e){pointers.delete(e.pointerId);gestureMoved=true;if(pointers.size)beginGesture();else gesture=null}
+canvas.onpointercancel=cancelPointer;canvas.onlostpointercapture=cancelPointer;
+canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom-e.deltaY*.0015)},{passive:false});
+document.querySelector('#hint').onclick=()=>{hintIndex=items.findIndex((_,i)=>!found.has(i));if(hintIndex<0){message.textContent='Every keepsake is accounted for.';return}let it=items[hintIndex];message.textContent=it.hint;if(it.side)setAngle(it.side>0?.8:-.8);hintUntil=performance.now()+7000};document.querySelector('#again').onclick=()=>{found.clear();update();document.querySelector('#complete').close();setAngle(0);setZoom(1);vertical=0;baseline=null;message.textContent='The room is waiting again.'};
 let audio,on=false;function tone(f){if(!on)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.04,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1)}document.querySelector('#sound').onclick=()=>{audio??=new AudioContext();audio.resume();on=!on;document.querySelector('#sound').textContent=on?'Sound on':'Sound off';tone(220)};
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();function animate(t){requestAnimationFrame(animate);current+=(angle-current)*.045;let mobile=innerWidth<800;camera.position.set(current*3.1,mobile?2.5+vertical:2+vertical,mobile?34:20);camera.lookAt(mobile?0:1.8,mobile?1:1.4,-.8);items.forEach((it,i)=>{it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1)});glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-
+function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
+ const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
+ camera.position.set(current*3.1,(mobile?2.1:2)+currentVertical*1.5,distance/currentZoom);camera.lookAt(mobile?current*1.1:1.8+current*.45,(mobile?1:1.4)+currentVertical*.7,-.8);
+ items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
 export { items, camera, renderer };
 
 
