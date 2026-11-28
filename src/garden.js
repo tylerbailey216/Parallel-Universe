@@ -1,15 +1,19 @@
 import * as T from '../assets/three.module.js';
 import {inscription} from './inscriptions.js';
+import {carvedFrame} from './frame-art.js';
+import {surface} from './room-detail.js';
 
 export function createGarden(){
  const scene=new T.Scene();scene.background=new T.Color('#18342e');scene.fog=new T.FogExp2('#b0c4a1',.014);const room=new T.Group();scene.add(room);
  const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:metalness?.4:.85});
  const sage=mat('#638879'),mint=mat('#9fb4a0',.6),gold=mat('#bc9d53',.7),soil=mat('#302f22'),terra=mat('#9c6550'),stone=mat('#a8ad91'),leaf=mat('#41694c'),pale=mat('#b6c594'),dark=mat('#193b31');
+ stone.map=surface('plaster');terra.map=surface('plaster');sage.map=surface('plaster');mint.roughness=.52;
+ carvedFrame(room,'botanical');
  function box(w,h,d,m,x,y,z,parent=room){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  function ball(r,m,x,y,z,parent=room){const o=new T.Mesh(new T.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function cylinder(r1,r2,h,m,x,y,z,parent=room){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,20),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  function tube(points,m,r=.025,parent=room){const c=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),o=new T.Mesh(new T.TubeGeometry(c,24,r,6,false),m);parent.add(o);return o}
- scene.add(new T.HemisphereLight('#eff7c8','#526650',2.3));const sunlight=new T.SpotLight('#fff1b8',110,28,.9,.7,1);sunlight.position.set(-4,7,7);sunlight.target.position.set(0,0,-1);sunlight.castShadow=true;sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.bias=-.0002;sunlight.shadow.normalBias=.025;scene.add(sunlight,sunlight.target);
+ scene.add(new T.HemisphereLight('#e1ebd5','#33483e',1.45));const sunlight=new T.SpotLight('#fff0d2',90,28,.9,.7,1);sunlight.position.set(-4,7,7);sunlight.target.position.set(0,0,-1);sunlight.castShadow=true;sunlight.shadow.mapSize.set(2048,2048);sunlight.shadow.bias=-.0002;sunlight.shadow.normalBias=.025;scene.add(sunlight,sunlight.target);
  box(35,20,.2,mat('#284b3e'),0,2,-3.6);box(9.4,8.5,.2,dark,0,1,-3.1);
  const wall=box(7.8,6.4,.15,mat('#b6c7a4'),0,.85,-2.8);wall.name='Garden back wall';
  box(7.8,.18,4.2,stone,0,-2.35,-.85);for(let x=-3.5;x<4;x+=.7)for(let z=-2.4;z<1.3;z+=.7){const tile=box(.66,.02,.66,(Math.round(x*10+z*10)%2===0)?sage:stone,x,-2.24,z);tile.receiveShadow=true}

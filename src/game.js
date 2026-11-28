@@ -1,5 +1,6 @@
 import * as T from '../assets/three.module.js';
 import {surface,loadFurniture} from './room-detail.js';
+import {carvedFrame} from './frame-art.js';
 import {createGallery} from './gallery.js';
 import {createGarden} from './garden.js';
 import {createLullaby} from './lullaby.js';
@@ -47,6 +48,7 @@ for(let x of [-4.2,4.2])for(let y of [-2.4,4.4]){
 }
 for(let sign of [-1,1]){scroll(sign*.42,4.64,sign,1,.8);scroll(sign*.42,-2.64,sign,-1,.65);}
 let crest=box(.21,.32,.11,highlight,0,4.94,1.73);crest.rotation.z=Math.PI/4;
+carvedFrame(room,'gilt');
 // Bookcase, individually placed books and pottery.
 box(1.8,4.7,.7,wood,2.7,.1,-2.15);for(let y of [-2.1,-1,.3,1.6,2.4])box(1.9,.12,.9,trim,2.7,y,-2.05);for(let y of [-1.6,-.45,.85,1.95])for(let i=0;i<7;i++){let h=.48+((i*7)%5)*.085;let b=box(.16,h,.38,[red,dark,cream,wood][i%4],2.02+i*.22,y,-1.78);b.rotation.z=(i%3-1)*.08;box(.13,.025,.015,gold,b.position.x,y+h*.25,-1.58)}
 // Desk and upholstered chair.

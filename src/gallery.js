@@ -22,6 +22,7 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
  for(let x=-12;x<13;x+=.8)box(.018,.01,17,aged,x,-1.565,3);
  // Three small worlds set in deep, carved frames on the gallery wall.
  const portals=[],miniatures=[],sources=[room,gardenRoom,lullabyRoom];
+ function preview(source){const miniature=source.clone(true);miniature.traverse(o=>{if(o.geometry?.parameters?.width>=30)o.visible=false});miniature.scale.setScalar(.27);miniature.position.set(0,-.28,-.35);return miniature}
  for(let i=0;i<3;i++){
   const g=new T.Group();g.position.set(i*4,1.05,-.3);g.userData.destination=i;art.add(g);portals.push(g);
   box(3.05,2.7,.27,wood,0,0,-1.5,g);box(2.63,2.22,.12,ink,0,0,-1.3,g);
@@ -36,7 +37,9 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
    for(let sign of [-1,1]){const points=[];for(let k=0;k<25;k++){let a=k/24*Math.PI*2.5,r=.02+k/24*.23;points.push([x+sx*.15+Math.cos(a)*r*sx,y+sy*.12+Math.sin(a)*r*sy*sign,.23])}line(points,frameMat,.016,g)}
   }
   box(.76,.19,.08,gold,0,-1.72,-.1,g);
-  const miniature=sources[i].clone(true);miniature.scale.setScalar(.27);miniature.position.set(0,-.28,-.35);g.add(miniature);miniatures.push(miniature);
+  const miniature=preview(sources[i]);
+  // Room-scale exterior walls must not become giant rectangles over the gallery wall.
+  g.add(miniature);miniatures.push(miniature);
 
  }
  const seals=[],completionLights=[];
@@ -60,7 +63,7 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
  renderer.domElement.addEventListener('pointercancel',()=>down=null);
  addEventListener('keydown',e=>{if(!active||e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();select(index+1)}if(e.key==='ArrowLeft'){e.preventDefault();select(index-1)}});
  update();route();
- return {get active(){return active},refreshPreview(){sources.forEach((source,i)=>{portals[i].remove(miniatures[i]);const miniature=source.clone(true);miniature.scale.setScalar(.27);miniature.position.set(0,-.28,-.35);portals[i].add(miniature);miniatures[i]=miniature})},setProgress(count,id='still-room'){progress[routes.indexOf(id)]=count;update()},render(dt,t){
+ return {get active(){return active},refreshPreview(){sources.forEach((source,i)=>{portals[i].remove(miniatures[i]);const miniature=preview(source);portals[i].add(miniature);miniatures[i]=miniature})},setProgress(count,id='still-room'){progress[routes.indexOf(id)]=count;update()},render(dt,t){
   currentIndex+=(index-currentIndex)*(1-Math.exp(-7*dt));const rect=renderer.domElement.getBoundingClientRect();camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();const mobile=innerWidth<800;
   drift=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(t*.00015)*.035;
   portals.forEach((portal,i)=>{let relative=i-currentIndex;while(relative>1.5)relative-=3;while(relative< -1.5)relative+=3;portal.position.x=relative*4});

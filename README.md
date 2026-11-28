@@ -54,6 +54,12 @@ The browser now loads the Blender-authored desk and tufted chair from furniture.
 
 Ornate gilded portals in a faded green gallery; miniature walnut furniture, oxblood upholstery, tarnished brass and subtle unease. The five original PNG references are preserved at the root. This first pass draws from their ornate framing; it does not yet use the reference images as finished frame textures.
 
+The frame refinement adds raised leaf reliefs, curling corner scrolls, stepped dark channels, fine pearl borders and crest details. The Still Room uses aged gilding, the garden verdigris silver, and the nursery rose metal with a lunar crest. These are 3D geometry in `src/frame-art.js`, inspired by the supplied carved-frame references. Repeated ornament is instanced and fixed mouldings are batched by material. The gallery previews share the same artwork; their oversized exterior backdrops are excluded so they do not cover the gallery wall.
+
+The garden has softer daylight fill and textured limestone/terracotta. The nursery has quieter moonlight fill and grain, fabric and plaster variation. Materials are generated locally; no extra image downloads are needed. This is a frame and surface refinement, with further furniture, botanical forms and physical-device performance tuning still ahead.
+
+Open `blender/frame_studies.blend` for the editable three-frame art kit, or regenerate with Blender `--background --python blender/build_frame_studies.py`. Its GLB is `assets/frame_studies.glb`. Native materials include procedural aged-metal bump; this companion kit is an art source, while the browser uses the JavaScript geometry. `node tools/art-review.cjs` captures all four scenes on desktop and portrait and reports render counts. Full progression and camera regression checks remain applicable.
+
 ## Mirrored saves
 
 The working copy is D:\Parallel Universe. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to GitHub Pages when Pages is enabled for Actions. Expected play URL: https://tylerbailey216.github.io/Parallel-Universe/.

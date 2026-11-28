@@ -1,15 +1,19 @@
 import * as T from '../assets/three.module.js';
 import {inscription} from './inscriptions.js';
+import {carvedFrame} from './frame-art.js';
+import {surface} from './room-detail.js';
 
 export function createLullaby(){
  const scene=new T.Scene();scene.background=new T.Color('#1d263b');scene.fog=new T.FogExp2('#24304a',.02);const room=new T.Group();scene.add(room);
  const mat=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:metalness?.4:.85});
  const ivory=mat('#c6bea9'),rose=mat('#a88671',.65),wood=mat('#715249'),blue=mat('#596782'),velvet=mat('#796c87'),night=mat('#283b58'),gold=mat('#c5af78',.6),black=mat('#202436');
+ wood.map=surface('wood');velvet.map=surface('velvet');velvet.roughness=.96;blue.map=surface('plaster');ivory.map=surface('plaster');
+ carvedFrame(room,'lunar');
  function box(w,h,d,m,x,y,z,parent=room){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  function ball(r,m,x,y,z,parent=room){const o=new T.Mesh(new T.SphereGeometry(r,16,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
  function tube(points,m,r=.025,parent=room){const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),28,r,6,false),m);parent.add(o);return o}
  function ring(r,t,m,x,y,z,parent=room){const o=new T.Mesh(new T.TorusGeometry(r,t,8,32),m);o.position.set(x,y,z);parent.add(o);return o}
- scene.add(new T.HemisphereLight('#b8cbe6','#55424c',2.1));const moonlight=new T.SpotLight('#d4e5ff',85,28,.95,.7,1);moonlight.position.set(-4,7,7);moonlight.target.position.set(0,0,-1);moonlight.castShadow=true;moonlight.shadow.mapSize.set(2048,2048);moonlight.shadow.bias=-.0002;moonlight.shadow.normalBias=.025;scene.add(moonlight,moonlight.target);
+ scene.add(new T.HemisphereLight('#b8cbe6','#3c3348',1.55));const moonlight=new T.SpotLight('#d4e5ff',85,28,.95,.7,1);moonlight.position.set(-4,7,7);moonlight.target.position.set(0,0,-1);moonlight.castShadow=true;moonlight.shadow.mapSize.set(2048,2048);moonlight.shadow.bias=-.0002;moonlight.shadow.normalBias=.025;scene.add(moonlight,moonlight.target);
  const lamp=new T.PointLight('#ffd5a0',7,8);lamp.position.set(1.5,.6,-.6);room.add(lamp);
  box(35,20,.2,mat('#253148'),0,2,-3.6);box(9.4,8.5,.2,black,0,1,-3.1).name='Nursery backing';box(7.8,6.4,.15,blue,0,.85,-2.8).name='Nursery back wall';box(7.8,.18,4.2,wood,0,-2.35,-.85);
  for(const x of [-3.9,3.9])box(.13,6.4,4,blue,x,.85,-.8);box(7.8,.13,4,night,0,4,-.8);
