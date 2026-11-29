@@ -1,3 +1,4 @@
+import {createDoorwayLights} from './doorway-lights.js';
 import * as T from '../assets/three.module.js';
 import {batchStatic} from './static-batch.js';
 import {carvedFrame} from './frame-art.js';
@@ -11,7 +12,7 @@ export function createGateway(renderer,soundscape){
  const light=new T.SpotLight('#e3e4df',28,25,.85,.8,1);light.position.set(0,2.2,1);light.target.position.set(0,-2,-.2);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.bias=-.0003;light.shadow.normalBias=.02;scene.add(light,light.target);
  scene.add(new T.HemisphereLight('#c6c9c7','#222521',1.4));
  const fill=new T.DirectionalLight('#d5d7d4',.7);fill.position.set(-4,3,7);scene.add(fill);
- let profile='desktop',loaded=false;
+ let profile='desktop',loaded=false;const doorwayLights=createDoorwayLights(scene);
  const ready=fetch(new URL('../assets/gateway-geometry.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Entrance geometry unavailable');return r.json()}).then(parts=>{
   const materials=new Map();for(const p of parts){
    if(!materials.has(p.kind)){const m=new T.MeshStandardMaterial({color:new T.Color(...p.color),metalness:p.metalness,roughness:p.metalness?.55:.95});if(p.kind==='plaster'||p.kind==='floor')m.map=surface('wall');materials.set(p.kind,m)}
@@ -42,9 +43,9 @@ export function createGateway(renderer,soundscape){
  },{capture:true});
  canvas.addEventListener('wheel',e=>{if(!active)return;e.preventDefault();e.stopImmediatePropagation();zoom=clamp(zoom-e.deltaY*.001,1,2.4)},{capture:true,passive:false});
  addEventListener('keydown',e=>{if(!active||e.target.matches('input'))return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==='ArrowLeft')angle=clamp(angle-.2,-1,1);if(e.key==='ArrowRight')angle=clamp(angle+.2,-1,1);if(e.key==='ArrowUp')panY=clamp(panY+.05,-1.5,1.5);if(e.key==='ArrowDown')panY=clamp(panY-.05,-1.5,1.5);syncControls()}},{capture:true});
- function route(){active=!location.hash||location.hash==='#intro';ui.hidden=!active;document.querySelector('header').inert=active;if(active){document.body.dataset.screen='intro';document.title='Parallel Universe — The Still Room';for(const node of document.querySelectorAll('header,main,aside,footer,.zoom-control,#gallery-ui'))node.inert=true;soundscape.setRoom('intro');restoreTitle();textStart=-100;textAt=elapsed+20+Math.random()*55;flickerStart=shadowStart=-100;flickerAt=elapsed+10+Math.random()*25;shadowAt=elapsed+24+Math.random()*60;pointers.clear();gesture=null;reset();currentAngle=currentX=currentY=0;currentZoom=1;document.querySelector('#gateway-enter').focus({preventScroll:true})}}
+ function route(){active=!location.hash||location.hash==='#intro';ui.hidden=!active;document.querySelector('header').inert=active;if(active){document.body.dataset.screen='intro';document.title='Parallel Universe — The Still Room';for(const node of document.querySelectorAll('header,main,aside,footer,.zoom-control,#gallery-ui'))node.inert=true;soundscape.setRoom('intro');restoreTitle();textStart=-100;textAt=elapsed+20+Math.random()*55;flickerStart=shadowStart=-100;flickerAt=elapsed+10+Math.random()*25;shadowAt=elapsed+24+Math.random()*60;doorwayLights.reset(elapsed);pointers.clear();gesture=null;reset();currentAngle=currentX=currentY=0;currentZoom=1;document.querySelector('#gateway-enter').focus({preventScroll:true})}}
  addEventListener('hashchange',route);route();syncControls();
- return {get ready(){return ready},get active(){return active},snapshot(){return {active,angle,panX,panY,zoom,currentAngle,currentX,currentY,still,elapsed,flickerAt,shadowAt,textAt,brightness,loaded,profile,geometryParts:compositions[profile].userData.parts||0,chairAnimated:false,shadowOpacity:presence.material.opacity}},render(dt){
+ return {get ready(){return ready},get active(){return active},snapshot(){return {active,angle,panX,panY,zoom,currentAngle,currentX,currentY,still,elapsed,flickerAt,shadowAt,textAt,brightness,loaded,profile,geometryParts:compositions[profile].userData.parts||0,chairAnimated:false,doorwayLights:doorwayLights.snapshot(),shadowOpacity:presence.material.opacity}},render(dt){
   if(document.hidden)return;elapsed+=dt;const ease=1-Math.exp(-5*dt);currentAngle+=(angle-currentAngle)*ease;currentX+=(panX-currentX)*ease;currentY+=(panY-currentY)*ease;currentZoom+=(zoom-currentZoom)*ease;
   if(elapsed>=flickerAt){flickerStart=elapsed;flickerDuration=.8+Math.random()*1.8;flickerStrength=.12+Math.random()*.18;flickerAt=elapsed+12+Math.random()*38}
   if(elapsed>=shadowAt){shadowStart=elapsed;shadowDuration=9+Math.random()*13;presence.position.x=(Math.random()<.5?-1:1)*(1.1+Math.random()*1.2);shadowAt=elapsed+shadowDuration+25+Math.random()*70}
@@ -53,6 +54,7 @@ export function createGateway(renderer,soundscape){
   if(elapsed>=textAt){restoreTitle();textStart=elapsed;textDuration=2.2+Math.random()*2.5;const eligible=letters.filter(s=>s.dataset.original!==' ');textLetter=eligible[Math.floor(Math.random()*eligible.length)];textMode=Math.floor(Math.random()*3);textAt=elapsed+textDuration+38+Math.random()*105}
   const tp=(elapsed-textStart)/textDuration;restoreTitle();if(!still&&textLetter&&tp>=0&&tp<=1){const fade=Math.sin(tp*Math.PI)**2;textLetter.style.opacity=String(1-fade*.84);if(tp>.3&&tp<.68){if(textMode===1)textLetter.style.transform='rotate(180deg)';if(textMode===2)textLetter.textContent=({A:'\u039b',U:'\u2229',I:'\u22ee',E:'\u018e',R:'\u042f',L:'\u2143',N:'\u0418',V:'\u2228',P:'\u03a1',S:'\u01a7'})[textLetter.dataset.original]||'\u2223'}}
   const aspect=canvas.clientWidth/canvas.clientHeight;profile=innerWidth/innerHeight<.85?'mobile':'desktop';const portrait=profile==='mobile',w=portrait?4.3:8.4,h=portrait?7.2:5.2;
+  doorwayLights.update(elapsed,dt,{still,profile});
   compositions.mobile.visible=portrait;compositions.desktop.visible=!portrait;
   light.position.y=h/2-.2;light.target.position.y=-h/2;
   const distance=Math.max((h+.95)/2/Math.tan(T.MathUtils.degToRad(18.5)),(w+1.05)/2/(Math.tan(T.MathUtils.degToRad(18.5))*aspect))+2.8;

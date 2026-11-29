@@ -45,3 +45,11 @@ Next milestone: a complete Dead Letter Office vertical slice, with a clue-driven
 - [ ] Check this redesigned entrance and clock on physical phones; browser touch coverage is automated.
 
 The Dead Letter Office remains the next content milestone; this pass prioritizes the requested sound and mobile presentation fixes.
+
+### 2026-11-29 - Independent splash doorway lights
+
+- [x] Add independent left/right doorway lights in desktop and portrait entrance rooms.
+- [x] Vary illuminated durations and dark waits; keep them separate from ceiling flicker, shadows, title changes and audio.
+- [x] Add restrained warm/cool light spill without moving the chair or changing gameplay.
+- [x] Disable both in Motion: still; restart irregular waits when effects resume.
+- [x] Check independent cycles, still/resume, entrance resets and desktop/phone layouts.
