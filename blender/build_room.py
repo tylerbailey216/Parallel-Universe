@@ -80,17 +80,36 @@ for obj in set(bpy.data.objects)-furniture_before:
             positions.extend([round(v.x,5),round(v.z-2.25,5),round(-v.y-.3,5)]);normals.extend([round(n.x,5),round(n.z,5),round(-n.y,5)])
     runtime.append({'name':obj.name,'material':obj.data.materials[0].name,'positions':positions,'normals':normals});evaluated.to_mesh_clear()
 (ROOT/'assets'/'furniture.json').write_text(json.dumps(runtime,separators=(',',':')))
-for x in [1.8,3.6]:cube('Bookcase side',(x,1.65,2),(.12,.7,4),wood)
-for z in [.1,1.1,2.2,3.3,4]:cube('Bookcase shelf',(2.7,1.65,z),(1.9,.8,.12),gold)
-for z in [.6,1.7,2.8,3.7]:
-    for i in range(7):cube('Book',(2.02+i*.22,1.55,z),(.15,.4,.6+(i%3)*.08),[wood,velvet,wall][i%3])
-cube('Recess behind pillar',(3.18,1.35,1.6),(.58,.13,.8),wood)
-cube('Projecting library pillar',(2.9,-.75,2.3),(.3,.32,4.5),wood)
-for z in [.09,4.58]:cube('Pillar capital',(2.9,-.75,z),(.42,.44,.13),gold)
+def browser_box(name,x,y,z,w,h,d,mat):
+    obj=cube(name,(x,-z-.3,y+2.25),(w,d,h),mat)
+    obj.modifiers['Soft crafted edges'].width=min(.012,w/5,h/5,d/5)
+    obj.modifiers['Soft crafted edges'].segments=1
+    return obj
+browser_box('Bookcase thin back',2.7,.1,-2.57,1.84,4.7,.10,wood)
+for x in [1.76,3.64]:browser_box('Bookcase side post',x,.1,-2.06,.10,4.7,1.02,wood)
+for y in [-2.1,-1,.3,1.6]:browser_box('Bookcase shelf',2.7,y,-2.045,2.02,.12,1.05,gold)
+for y,h in [(-2.23,.14),(2.4,.12)]:browser_box('Bookcase moulding',2.7,y,-2.045,2.10,h,1.10,wood)
+pages=material('Aged paper',(.49,.46,.34));cream=material('Ivory binding',(.72,.69,.52));dark=material('Dark binding',(.07,.10,.07))
+for row,shelf in enumerate([-2.04,-.94,.36,1.66]):
+    x=1.94
+    for i in range(7):
+        w=.14+(i%3)*.018;h=.48+((i+row)%5)*.028 if row==3 else .54+((i*7+row*3)%5)*.06
+        lean=.035 if i%4==2 else -.022 if i%4==3 else 0
+        base=shelf+abs(math.sin(lean))*w/2;cx=x+w/2;cz=-1.67-(i%3)*.025;cover=[velvet,dark,wood,cream][(i+row)%4]
+        def part(label,px,py,pz,pw,ph,pd,mat):
+            # Rotate around the bottom of the binding, as in the browser mesh.
+            xx=px*math.cos(lean)-py*math.sin(lean);yy=px*math.sin(lean)+py*math.cos(lean)
+            obj=browser_box('Book %d-%d %s'%(row+1,i+1,label),cx+xx,base+yy,cz+pz,pw,ph,pd,mat);obj.rotation_euler.y=-lean
+        part('pages',0,h/2,-.225,w-.025,h-.035,.40,pages)
+        for side in [-1,1]:part('cover',side*(w/2-.007),h/2,-.23,.014,h,.46,cover)
+        for y in [.008,h-.008]:part('cover edge',0,y,-.23,w,.016,.46,cover)
+        part('spine',0,h/2,-.006,w,h,.030,cover)
+        for y in [h*.18,h*.80]:part('binding band',0,y,.013,w*.73,.012,.006,gold)
+        x+=w+.055
 cube('Hanging brass weight',(-3.06,-.45,4.95),(.30,.18,.75),gold)
 for z in [5.48+i*.12 for i in range(7)]:
     bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.012,major_segments=12,minor_segments=6,location=(-3.06,-.45,z),rotation=(math.pi/2,0,0));bpy.context.object.name='Weight chain';bpy.context.object.data.materials.append(gold)
-for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Crimson heart',(3.18,1.1,1.6)),('Wandering moth',(-3.38,1.6,4.95)),('Glass eye',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
+for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Wandering moth',(-3.38,1.6,4.95)),('Glass eye',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
 bpy.ops.object.light_add(type='AREA', location=(-3,-4,7));bpy.context.object.data.energy=1100;bpy.context.object.data.shape='DISK';bpy.context.object.data.size=5
 bpy.ops.object.camera_add(location=(0,-15,7));cam=bpy.context.object;cam.rotation_euler=(math.radians(75),0,0);bpy.context.scene.camera=cam

@@ -16,7 +16,7 @@ for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
     await angle(0);
     if(id==='glass-garden'){await tap('Garden tag 0');if(!(await p.locator('#message').textContent()).includes('order'))throw Error('Wrong tag feedback missing');for(const tag of [2,1,0])await tap('Garden tag '+tag)}
     else{await tap('Nursery music box');await angle(1);await angle(0)}
-   }else if(stage.step){let opened=false;for(const a of [0,stage.step.side||0,-1,1]){await angle(a);await tap(stage.step.label);opened=await p.evaluate(async({id,i})=>(await import('/src/game.js')).puzzles[id].round.state.opened.has(i),{id,i});if(opened)break}if(!opened)throw Error('Mechanism unreachable '+stage.step.label)}
+   }else if(stage.step){let opened=false;for(const a of [0,stage.step.side||0,-.5,.5,-1,1]){await angle(a);await tap(stage.step.label);opened=await p.evaluate(async({id,i})=>(await import('/src/game.js')).puzzles[id].round.state.opened.has(i),{id,i});if(opened)break}if(!opened)throw Error('Mechanism unreachable '+stage.step.label)}
    if(i===1){await p.reload();await p.waitForTimeout(650)}
    if(stage.step?.side){await angle(0);await tap(i);if(await p.locator('#objects li').nth(i).evaluate(el=>el.classList.contains('found')))throw Error('Side-view trace exposed at center '+id+' '+i)}
    await collect(i);console.log(viewport.width,id,'trace',i+1);

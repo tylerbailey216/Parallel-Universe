@@ -8,6 +8,8 @@ import {createGallery} from './gallery.js';
 import {createGarden} from './garden.js';
 import {createLullaby} from './lullaby.js';
 import {createSoundscape} from './soundscape.js';
+import {frameView} from './camera-view.js';
+import {createBookcase} from './bookcase.js';
 let roundUI,gallery,currentId='still-room',saveKey='parallel-universe-v2',completionTimer,activePuzzle=null;
 const soundscape=createSoundscape({button:document.querySelector('#sound'),volumeInput:document.querySelector('#sound-volume')});
 document.querySelector('#audio-settings').onclick=()=>document.querySelector('#sound-settings').showModal();document.querySelector('#close-audio').onclick=()=>document.querySelector('#sound-settings').close();
@@ -23,7 +25,7 @@ function sphere(r,m,x,y,z,parent=room){let o=new T.Mesh(new T.SphereGeometry(r,2
 function cyl(r1,r2,h,m,x,y,z,parent=room){let o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,24),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 function ring(r,t,m,x,y,z,parent=room){let o=new T.Mesh(new T.TorusGeometry(r,t,8,40),m);o.position.set(x,y,z);parent.add(o);return o}
 scene.add(new T.HemisphereLight('#b1c3a7','#281c10',2));let light=new T.SpotLight('#ffdca0',100,25,1,.65,1);light.position.set(-3,7,7);light.castShadow=true;light.shadow.mapSize.set(2048,2048);scene.add(light);scene.add(light.target);light.target.position.set(0,1,-1);let glow=new T.PointLight('#e6af5e',12,7);glow.position.set(-2,2.5,0);room.add(glow);
-light.shadow.bias=-.0002;light.shadow.normalBias=.025;
+light.shadow.bias=-.00035;light.shadow.normalBias=.018;light.shadow.focus=.8;
 // Gallery wall, panels, and the shadow of the monumental frame.
 box(36,20,.3,dark,0,3,-3.8,scene);for(let x=-14;x<15;x+=3){box(.025,14,.06,trim,x,2,-3.6,scene);box(2.7,.025,.06,trim,x+1.5,-1,-3.6,scene)}
 // The backing must sit BEHIND the complete wall thickness, never on its front face.
@@ -52,16 +54,15 @@ for(let x of [-4.2,4.2])for(let y of [-2.4,4.4]){
 for(let sign of [-1,1]){scroll(sign*.42,4.64,sign,1,.8);scroll(sign*.42,-2.64,sign,-1,.65);}
 let crest=box(.21,.32,.11,highlight,0,4.94,1.73);crest.rotation.z=Math.PI/4;
 carvedFrame(room,'gilt');
-// Bookcase, individually placed books and pottery.
-box(1.8,4.7,.7,wood,2.7,.1,-2.15);for(let y of [-2.1,-1,.3,1.6,2.4])box(1.9,.12,.9,trim,2.7,y,-2.05);for(let y of [-1.6,-.45,.85,1.95])for(let i=0;i<7;i++){let h=.48+((i*7)%5)*.085;let b=box(.16,h,.38,[red,dark,cream,wood][i%4],2.02+i*.22,y,-1.78);b.rotation.z=(i%3-1)*.08;box(.13,.025,.015,gold,b.position.x,y+h*.25,-1.58)}
+// Joined casework with supported, individually bound books.
+const bookcase=createBookcase(room,{wood,trim,red,cream,dark,gold});
 // Desk and upholstered chair.
 const furnitureBefore=new Set(room.children);
 box(3.6,.18,1.35,wood,-.6,-.65,-.8);for(let x of [-2.15,.95])for(let z of [-1.28,-.3]){cyl(.075,.12,1.5,wood,x,-1.48,z);sphere(.12,trim,x,-2.12,z)}box(3.2,.45,.85,wood,-.6,-.95,-.8);for(let x of [-1.4,.2])sphere(.065,gold,x,-.93,-.34);
 box(1.1,.2,1,red,-.45,-1.25,.55);box(1.1,1.2,.15,red,-.45,-.55,1);for(let x of [-1,.1]){box(.07,2,.07,wood,x,-1.1,1);box(.07,.9,.07,wood,x,-1.8,.1)}
 const fallbackFurniture=new T.Group();for(const child of [...room.children])if(!furnitureBefore.has(child))fallbackFurniture.add(child);room.add(fallbackFurniture);
 const furnitureReady=loadFurniture(room,{'Walnut':wood,'Antique gilding':gold,'Oxblood velvet':red}).then(group=>{fallbackFurniture.visible=false;return group}).catch(error=>{console.warn(error.message);return fallbackFurniture});
-// Deep wall niches and projecting pilasters make the heart and moth angle discoveries.
-box(.58,.8,.13,black,3.18,-.65,-1.65);box(.30,4.5,.32,wood,2.90,.05,.45);box(.42,.13,.44,trim,2.90,2.33,.45);box(.42,.13,.44,trim,2.90,-2.16,.45);
+// The hanging weight conceals the moth until the viewer peers around it.
 box(.5,.7,.1,black,-3.38,2.7,-2.15);box(.30,.75,.18,trim,-3.06,2.7,.15);sphere(.07,gold,-3.06,3.14,.18);
 for(let y=3.23;y<4;y+=.12)ring(.055,.012,gold,-3.06,y,.15);
 ring(.09,.018,gold,-3.06,2.7,.255);box(.11,.012,.015,black,-3.06,2.7,.28);
@@ -80,7 +81,7 @@ for(let i=0;i<3;i++){let p=box(.6,.025,.4,cream,-.65+i*.03,-.52+i*.03,-.75);p.ro
 // Objects have real depth. Side keepsakes sit behind foreground architecture.
 let items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go unanswered.',p:[-1.3,-.4,-.25],kind:'key'},{name:'A crimson heart',icon:'♥',hint:'Peer from the left of the wooden pillar beside the books.',p:[3.18,-.65,-1.4],kind:'heart',side:-1},{name:'The wandering moth',icon:'✧',hint:'Peer from the right of the hanging brass weight, high on the left wall.',p:[-3.38,2.7,-1.9],kind:'moth',side:1},{name:'A glass eye',icon:'◉',hint:'Someone is watching from beneath the desk.',p:[-1.7,-1.9,-1],kind:'eye'},{name:'The little moon',icon:'☾',hint:'A sliver of moon has settled on the upper shelf.',p:[2.63,2.65,-1.75],kind:'moon'}];
 let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]')}catch{saved=[]}let found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);let targets=[];
-for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
+for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){ring(.085,.025,gold,0,0,0,g);box(.035,.26,.04,gold,0,-.17,0,g);box(.1,.035,.04,gold,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g).castShadow=false;g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');
 function update(){
  const next=activePuzzle?.round?.next()??items.findIndex((_,i)=>!found.has(i));
@@ -174,14 +175,14 @@ furnitureReady.then(()=>gallery.refreshPreview());
 function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
 function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;if(gallery.active){gallery.render(dt,t);return}const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
- const mobile=innerWidth<800,fitDistance=Math.max(18,5.25/(Math.tan(T.MathUtils.degToRad(18.5))*camera.aspect)+1.5),distance=mobile?fitDistance:20;
  currentPanX+=(panX-currentPanX)*smooth;currentPanY+=(panY-currentPanY)*smooth;
- camera.position.set(current*3.1+currentPanX,(mobile?2.1:2)+currentVertical*1.5+currentPanY,distance/currentZoom);camera.lookAt((mobile?current*1.1:1.8+current*.45)+currentPanX,(mobile?1:1.4)+currentVertical*.7+currentPanY,-.8);
+ const view=frameView({angle:current,vertical:currentVertical,zoom:currentZoom,panX:currentPanX,panY:currentPanY,aspect:camera.aspect,mobile:innerWidth<800});
+ camera.position.set(...view.eye);camera.lookAt(...view.target);
  if(currentId!=='still-room'){const event=activePuzzle.tick(current);if(event){update();message.textContent=event}}
  if(currentId==='still-room'&&found.size>0&&Math.abs(current)>.7)unease.lookedAway=true;
  if(currentId==='still-room'&&unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;portraitEyes.visible=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape };
+export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase };
 
 
