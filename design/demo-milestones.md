@@ -65,3 +65,11 @@ The Dead Letter Office remains the next content milestone; this pass prioritizes
 - [x] Keep the overhead lamp steady; remove its separate frequent fading cycle.
 - [x] Restrict lighting events to the rare, abrupt doorway switches.
 - [x] Version entrance/lighting module imports so refreshed pages request this release without clearing progress.
+
+### 2026-11-29 - Audible, continuous Still Room clock
+
+- [x] Remove random skips and long silence gaps from the first room clock.
+- [x] Start its loop promptly after Sound on at a clearer level.
+- [x] Keep the clock running under pickups and sparse cues; duck it during unlock/open feedback.
+- [x] Retain sparse ambience elsewhere and mute, volume, hidden-tab and room-exit controls.
+- [x] Version the audio module and measure real browser output on desktop/phone layouts.

@@ -22,6 +22,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert(result.loaded&&result.on>0&&result.unchanged&&result.off);assert.equal(result.ceiling,1);
  }
  const modules=requests.filter(u=>/\/src\/(game|gateway|doorway-lights)\.js/.test(u));
- assert(modules.length>=3);assert(modules.every(u=>u.includes('?v=quiet-lights-20261129')));assert.deepEqual(errors,[]);
+ assert(modules.length>=3);assert(modules.every(u=>u.includes('?v=clock-audio-20261129')));assert.deepEqual(errors,[]);
  await browser.close();console.log('PASS: fresh/reloaded versioned modules, 80 seconds of steady ceiling/quiet doors, immediate ON/OFF without fades');
 })().catch(error=>{console.error(error);process.exit(1)});
