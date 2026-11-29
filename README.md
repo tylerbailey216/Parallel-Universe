@@ -34,7 +34,7 @@ Mobile AAC copies in `assets/audio/` total about 1.6 MB; only the current area's
 
 ## Blender and art
 
-The first room now uses joined bookcase construction: a thin backing, side posts, shelf boards and 28 supported books with covers, spines and aged page blocks. Small chamfers retain the blocky style while catching light. The retired heart-puzzle pillar and recess have been removed from both browser and Blender versions. Invisible selection targets no longer cast shadows; the visible clock keyhole and portrait socket remain intentional puzzle details.
+The first room now uses joined bookcase construction: a thin backing, side posts, shelf boards and 28 supported books with covers, spines and aged page blocks. Small chamfers retain the blocky style while catching light. The retired heart-puzzle pillar and recess have been removed from both browser and Blender versions. Invisible selection targets no longer cast shadows; the small winding socket on the wooden clock body (below the unobstructed dial) and portrait socket remain intentional puzzle details.
 
 Left/right peeks use a centered, mirrored orbit up to 35 degrees each way at every zoom. The camera stays outside the frame; solid walls and furniture still obscure objects naturally. On desktop the clue panel has its own space beside the scene, so it cannot cover the room. Phone swipe, pinch, pan and optional motion controls remain available.
 
