@@ -1,0 +1,16 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});
+for(const viewport of [{width:1440,height:1000},{width:360,height:640}]){
+ const p=await b.newPage({viewport});await p.addInitScript(()=>{for(const key of ['parallel-universe-v2','parallel-garden-v1','parallel-lullaby-v1'])localStorage.setItem(key,'[0,1,2,3,4]');for(const id of ['still-room','glass-garden','last-lullaby'])localStorage.setItem('parallel-chain-v1-'+id,JSON.stringify({opened:[1,2,3,4],finished:true}));localStorage.setItem('parallel-chambers-unlocked-v1',JSON.stringify(['still-room','glass-garden','last-lullaby']))});
+ for(const id of ['still-room','glass-garden','last-lullaby']){
+  await p.goto('http://127.0.0.1:8766/#'+id);await p.waitForFunction(()=>document.body.dataset.screen==='room');await p.locator('#hint').click();await p.locator('#return-room').click();assert.equal(await p.locator('#complete').isVisible(),false);
+  const check=()=>p.evaluate(async id=>{const {puzzles,room}=await import('/src/game.js'),p=puzzles[id];return {count:p.found.size,finished:p.round.state.finished,opened:[...p.round.state.opened],portrait:id==='still-room'?room.getObjectByName('Static Victorian padlock portrait').userData.completed:null}},id);
+  const state=await check();assert.equal(state.count,5);assert.equal(state.finished,true);if(id==='still-room')assert.equal(state.portrait,true);
+  await p.locator('#journal-button').click();assert.equal(await p.locator('#journal-entries li').count(),5);await p.locator('#close-journal').click();
+  await p.locator('#back-gallery').click();await p.waitForURL('**/#gallery');await p.goto('http://127.0.0.1:8766/#'+id);await p.reload();await p.waitForTimeout(700);assert.deepEqual(await check(),state,'Revisit changed solved state');
+ }
+ await p.locator('#hint').click();await p.locator('#again').click();const reset=await p.evaluate(async()=>{const {puzzles}=await import('/src/game.js');return Object.values(puzzles).map(p=>[p.found.size,p.round.state.finished])});assert.deepEqual(reset,[[5,true],[5,true],[0,false]]);
+ await p.close();console.log('PASS: saved-room return, journal, revisit/reload and explicit restart at',viewport.width);
+}
+const p=await b.newPage({viewport:{width:600,height:600}});await p.goto('http://127.0.0.1:8766');await p.evaluate(async()=>{const T=await import('/assets/three.module.js'),{createMoth}=await import('/src/moth.js');const scene=new T.Scene();scene.background=new T.Color('#242b26');const group=new T.Group();createMoth(group);scene.add(group);if(group.children.filter(o=>/^Moth (forewing|hindwing) (left|right)$/.test(o.name)).length!==4)throw Error('Moth wing pairs missing');const camera=new T.OrthographicCamera(-.34,.34,.34,-.34,.1,10);camera.position.z=2;scene.add(new T.HemisphereLight('#fff5da','#625640',2));const light=new T.DirectionalLight('#fff1d2',2);light.position.set(-1,2,3);scene.add(light);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(600,600);document.body.replaceChildren(renderer.domElement);document.body.style.margin=0;renderer.render(scene,camera)});await p.screenshot({path:'.cache/moth-detail.png'});await b.close();
+})().catch(e=>{console.error(e);process.exit(1)});

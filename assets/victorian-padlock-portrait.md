@@ -10,7 +10,7 @@ Runtime target was aligned to the generated keyhole at approximately 50.7% width
 
 ## Completed-room variant
 
-`victorian-padlock-portrait-complete.png` was edited from the original using the built-in image generation tool. It replaces the texture only after the Still Room final test succeeds; the saved completion flag restores it on reload. Enter again restores the original. Both images are packed in the Blender source.
+`victorian-padlock-portrait-complete.png` was edited from the original using the built-in image generation tool. It replaces the texture only after the Still Room final test succeeds; the saved completion flag restores it on reload. Restart this room restores the original. Both images are packed in the Blender source.
 
 Final edit prompt:
 

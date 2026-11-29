@@ -8,15 +8,17 @@ The room begins with one oblique, readable clue. Future objects are concealed an
 
 The journal records every recovered clue and its engraved mark. Five recovered traces do not finish the round on their own. The lower frame latch, or **Test the chamber**, opens a five-mark ordering test. It draws on all five journal entries. Wrong answers retain progress. Repeated whispers provide a clearer route, and the final test has optional order assistance. No timers, penalties or audio-only clues are required.
 
-The Still Room teaches a key/drawer/letter chain, ending with an iron key used on the padlock held in a Victorian portrait. Its appearance stays fixed during the puzzle. Only after the final test succeeds does she appear with a Victorian updo, strapless evening gown, elaborate necklace and closed eyes. That completed portrait persists across visits and reloads until Enter again restarts the room. Both textures are packed into the Blender source. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
+The Still Room teaches a key/drawer/letter chain, ending with an iron key used on the padlock held in a Victorian portrait. Its appearance stays fixed during the puzzle. Only after the final test succeeds does she appear with a Victorian updo, strapless evening gown, elaborate necklace and closed eyes. That completed portrait persists across visits and reloads until Restart this room restarts the room. Both textures are packed into the Blender source. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
 
 The gallery previews all three worlds. A new player can enter only the first chamber; later frames open after the preceding test. Direct hash routes respect those unlocks. Once a chamber has opened, replaying another chamber does not revoke access. Five finds without the test do not earn a completion seal. All three completed tests produce the gallery ending.
+
+The completion dialog offers **Return to room** to keep exploring without changing finds, journal, completion, opened mechanisms or the solved portrait. **Room unlocked** reopens those choices. Restart is a separate, explicitly labeled action. The clock retains its subtle one-time hand shift after looking away and back once a trace has been found; it resets when that room restarts. The moth now has shaped forewings and hindwings, muted bands and spots, a segmented body and feathered antennae in both browser and Blender sources.
 
 ## Saves and replay
 
 Finds still use `parallel-universe-v2`, `parallel-garden-v1` and `parallel-lullaby-v1`. The garden/nursery's original mechanism keys remain intact. New chain state uses `parallel-chain-v1-<room-id>`; established access uses `parallel-chambers-unlocked-v1`.
 
-Existing partial finds are retained and their journal entries are reconstructed. The old Still Room heart becomes the drawer letter at the same save index; the former glass eye becomes the iron key at its existing index and mark. Existing completed chambers are grandfathered as completed rather than forcing a repeat. To play the new chain from a completed room, choose **Revisit this chamber**, then **Enter again**. Replay clears only that chamber's finds, journal, mechanisms and test completion; other rooms and established access remain saved.
+Existing partial finds are retained and their journal entries are reconstructed. The old Still Room heart becomes the drawer letter at the same save index; the former glass eye becomes the iron key at its existing index and mark. Existing completed chambers are grandfathered as completed rather than forcing a repeat. To play the new chain from a completed room, choose **Room unlocked**, then **Restart this room**. Replay clears only that chamber's finds, journal, mechanisms and test completion; other rooms and established access remain saved.
 
 ## Play locally and controls
 
@@ -56,6 +58,7 @@ Each newly passed chamber test plays `mixkit-gear-metallic-lock-sound-2858.wav` 
 With the local server running:
 
 - `npm test` or `node tools/linked-chambers.cjs`: real mouse/touch play through all five traces and final tests in all three chambers; checks future concealment, side occlusion, wrong-answer feedback, mid-chain saves, journal, unlocks, ending and old-save migration.
+- `node tools/solved-room.cjs` and `node tools/clock-unease.cjs`: saved-state return/revisit/reload, explicit restart, moth structure/close-up review and the restored clock hand shift.
 - `node tools/round-state.cjs`: replay isolation, established access, journal reset, layered hints and 360×640 control layout.
 - `node tools/art-review.cjs`: all four scenes on desktop/portrait, with a 220-call room rendering budget. Its visual-review fixture explicitly unlocks chambers without granting finds.
 - `node tools/camera-wall.cjs` and `node tools/mobile.cjs`: close-up pan, wall separation, swipe/pinch/reset and simulated motion/permission fallback.

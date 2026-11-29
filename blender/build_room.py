@@ -109,7 +109,25 @@ for row,shelf in enumerate([-2.04,-.94,.36,1.66]):
 cube('Hanging brass weight',(-3.06,-.45,4.95),(.30,.18,.75),gold)
 for z in [5.48+i*.12 for i in range(7)]:
     bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.012,major_segments=12,minor_segments=6,location=(-3.06,-.45,z),rotation=(math.pi/2,0,0));bpy.context.object.name='Weight chain';bpy.context.object.data.materials.append(gold)
-for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Wandering moth',(-3.38,1.6,4.95)),('Iron key',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
+wing_mat=material('Moth parchment wings',(.40,.34,.23));moth_mark=material('Moth umber markings',(.13,.10,.055))
+def moth_point(x,y,z):return (-3.38+x,1.6-z,4.95+y)
+def moth_line(name,points,radius):
+    curve=bpy.data.curves.new(name,'CURVE');curve.dimensions='3D';curve.bevel_depth=radius;curve.bevel_resolution=1
+    spline=curve.splines.new('POLY');spline.points.add(len(points)-1)
+    for point,xyz in zip(spline.points,points):point.co=(*moth_point(*xyz),1)
+    obj=bpy.data.objects.new(name,curve);bpy.context.collection.objects.link(obj);obj.data.materials.append(moth_mark)
+for side in [-1,1]:
+    for name,points in [('forewing',[(.018,.09),(.09,.20),(.19,.17),(.25,.09),(.24,.015),(.21,-.035),(.13,-.07),(.035,-.035)]),('hindwing',[(.025,-.015),(.13,-.035),(.18,-.09),(.16,-.16),(.115,-.185),(.065,-.17),(.025,-.11)])]:
+        mesh=bpy.data.meshes.new('Moth '+name);mesh.from_pydata([moth_point(x*side,y,0) for x,y in points],[],[tuple(range(len(points)))]);mesh.materials.append(wing_mat)
+        obj=bpy.data.objects.new('Moth '+name+str(side),mesh);bpy.context.collection.objects.link(obj);obj.modifiers.new('Wing thickness','SOLIDIFY').thickness=.008
+    moth_line('Moth forewing band',[(side*.07,.14,.014),(side*.11,.08,.018),(side*.16,.035,.017),(side*.205,.01,.014)],.006)
+    moth_line('Moth hindwing band',[(side*.06,-.10,.015),(side*.105,-.12,.016),(side*.145,-.105,.013)],.004)
+    moth_line('Moth antenna',[(side*.018,.14,.035),(side*.045,.205,.035),(side*.085,.23,.025)],.004)
+    for i in range(4):
+        x=.035+i*.011;y=.18+i*.012;moth_line('Moth antenna barb',[(side*(x-.013),y+.016,.03),(side*x,y,.034),(side*(x+.016),y+.004,.03)],.002)
+for name,loc,scale in [('abdomen',(0,-.065,.031),(.028,.029,.106)),('thorax',(0,.065,.035),(.041,.036,.052)),('head',(0,.125,.037),(.028,.022,.028))]:
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=moth_point(*loc));obj=bpy.context.object;obj.name='Moth '+name;obj.scale=scale;obj.data.materials.append(moth_mark)
+for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Iron key',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
 # Static portrait: image is packed into the editable source, with no changing-eye effect.
 image=bpy.data.images.load(str(ROOT/'assets'/'victorian-padlock-portrait.png'));image.pack()

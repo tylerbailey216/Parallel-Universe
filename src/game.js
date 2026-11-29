@@ -10,6 +10,7 @@ import {createLullaby} from './lullaby.js';
 import {createSoundscape} from './soundscape.js';
 import {frameView} from './camera-view.js';
 import {createBookcase} from './bookcase.js';
+import {createMoth} from './moth.js';
 let roundUI,gallery,currentId='still-room',saveKey='parallel-universe-v2',completionTimer,activePuzzle=null;
 const soundscape=createSoundscape({button:document.querySelector('#sound'),volumeInput:document.querySelector('#sound-volume')});
 document.querySelector('#audio-settings').onclick=()=>document.querySelector('#sound-settings').showModal();document.querySelector('#close-audio').onclick=()=>document.querySelector('#sound-settings').close();
@@ -83,7 +84,7 @@ for(let i=0;i<3;i++){let p=box(.6,.025,.4,cream,-.65+i*.03,-.52+i*.03,-.75);p.ro
 // Objects have real depth. Side keepsakes sit behind foreground architecture.
 let items=[{name:'The brass key',icon:'⚿',hint:'A key rests where letters go unanswered.',p:[-1.3,-.4,-.25],kind:'key'},{name:'A crimson heart',icon:'♥',hint:'Peer from the left of the wooden pillar beside the books.',p:[3.18,-.65,-1.4],kind:'heart',side:-1},{name:'The wandering moth',icon:'✧',hint:'Peer from the right of the hanging brass weight, high on the left wall.',p:[-3.38,2.7,-1.9],kind:'moth',side:1},{name:'The iron key',icon:'⚿',hint:'A small iron key rests in the cupboard beneath the desk.',p:[-1.7,-1.9,-1],kind:'key'},{name:'The little moon',icon:'☾',hint:'A sliver of moon has settled on the upper shelf.',p:[2.63,2.65,-1.75],kind:'moon'}];
 let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]')}catch{saved=[]}let found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);let targets=[];
-for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){const metal=i===3?mat('#77746c',.6,.65):gold;ring(.085,.025,metal,0,0,0,g);box(.035,.26,.04,metal,0,-.17,0,g);box(.1,.035,.04,metal,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g).castShadow=false;g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
+for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){const metal=i===3?mat('#77746c',.6,.65):gold;ring(.085,.025,metal,0,0,0,g);box(.035,.26,.04,metal,0,-.17,0,g);box(.1,.035,.04,metal,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth')createMoth(g);if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g).castShadow=false;g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');
 function update(){
  if(currentId==='still-room'&&activePuzzle){const completed=activePuzzle.round?.state.finished===true;portraitImage.material.map=completed?completedPortraitTexture:portraitTexture;portraitImage.userData.completed=completed;}
@@ -91,12 +92,12 @@ function update(){
  list.innerHTML=items.map((it,i)=>found.has(i)?`<li class="found" aria-label="Recorded: ${it.name}"><span class="icon">${it.icon}</span><span class="trace-label">${it.name}</span></li>`:`<li class="${i===next?'current':'unknown'}" aria-label="Trace ${i+1}${i===next?' current':' undiscovered'}"><span class="icon">${i+1}</span><span class="trace-label">${i===next?'Follow the current clue':'Undiscovered trace'}</span></li>`).join('');
  items.forEach((it,i)=>it.group.visible=!found.has(i));activePuzzle?.sync?.();document.querySelector('#count').textContent=`${found.size} / 5 TRACES`;
  gallery?.setProgress(found.size,currentId,activePuzzle?.round?.state.finished===true);
- document.querySelector('#hint').textContent=found.size<5?'Reveal a whisper':activePuzzle?.round?.state.finished?'Revisit this chamber':'Test the chamber';
+ document.querySelector('#hint').textContent=found.size<5?'Reveal a whisper':activePuzzle?.round?.state.finished?'Room unlocked':'Test the chamber';
  document.querySelector('#hint').hidden=found.size===5&&activePuzzle?.round?.state.finished!==true;
  document.querySelector('#threshold-button').hidden=found.size<5||activePuzzle?.round?.state.finished===true;
  try{localStorage.setItem(saveKey,JSON.stringify([...found]))}catch{}
 }update();
-hand.userData.dynamic=true;batchStatic(room);
+hand.name='Clock minute hand';hand.userData.dynamic=true;batchStatic(room);
 const hintSteps=new Map();
 let angle=0,current=0,vertical=0,currentVertical=0,zoom=1,currentZoom=1,hintIndex=-1,hintUntil=0;
 let panX=0,panY=0,currentPanX=0,currentPanY=0;
@@ -157,6 +158,7 @@ document.querySelector('#hint').onclick=()=>{
  message.textContent=step===1?activePuzzle.round.clue():activePuzzle.hintFor(hintIndex);
  if(step>=3){stopMotion();document.querySelector('#reset').click();setAngle(activePuzzle.round.focus().side);if(activePuzzle.canCollect(hintIndex))hintUntil=performance.now()+7000}
 };
+document.querySelector('#return-room').onclick=()=>{document.querySelector('#complete').close();message.textContent='This room remains unlocked. Your progress is saved.'};
 document.querySelector('#again').onclick=()=>{clearTimeout(completionTimer);found.clear();if(currentId==='still-room'){unease.lookedAway=unease.changed=false;hand.rotation.z=0}activePuzzle.reset();update();document.querySelector('#complete').close();document.querySelector('#reset').click();hintIndex=-1;for(const key of hintSteps.keys())if(key.startsWith(currentId+':'))hintSteps.delete(key);message.textContent=activePuzzle.round.clue()};
 const still={id:'still-room',title:'The Still Room',chapter:'THE FIRST THRESHOLD',intro:'Some things were never meant to leave the frame.',scene,room,items,found,saveKey};
 const garden=createGarden(),lullaby=createLullaby(),puzzles={'still-room':still,'glass-garden':garden,'last-lullaby':lullaby};
@@ -183,6 +185,8 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime
  const view=frameView({angle:current,vertical:currentVertical,zoom:currentZoom,panX:currentPanX,panY:currentPanY,aspect:camera.aspect,mobile:innerWidth<800});
  camera.position.set(...view.eye);camera.lookAt(...view.target);
  if(currentId!=='still-room'){const event=activePuzzle.tick(current);if(event){update();message.textContent=event}}
+ if(currentId==='still-room'&&found.size>0&&Math.abs(current)>.7)unease.lookedAway=true;
+ if(currentId==='still-room'&&unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
 export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase };

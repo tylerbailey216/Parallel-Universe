@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({channel:'msedge',headless:true}),p=await b.newPage();await p.addInitScript(()=>localStorage.setItem('parallel-universe-v2','[0]'));await p.goto('http://127.0.0.1:8766/#still-room');await p.waitForTimeout(700);
+const state=()=>p.evaluate(async()=>{const {room,unease}=await import('/src/game.js');return {hand:room.getObjectByName('Clock minute hand').rotation.z,changed:unease.changed,portrait:room.getObjectByName('Static Victorian padlock portrait').material.map.uuid}});const before=await state();assert.equal(before.hand,0);
+for(const angle of [1,0]){await p.locator('#angle').fill(String(angle));await p.locator('#angle').dispatchEvent('input');await p.waitForTimeout(1000)}const after=await state();assert.equal(after.changed,true);assert.equal(after.hand,-Math.PI/3);assert.equal(after.portrait,before.portrait);
+await b.close();console.log('PASS: clock hand shifts after looking away and back; portrait stays unchanged');})().catch(e=>{console.error(e);process.exit(1)});
