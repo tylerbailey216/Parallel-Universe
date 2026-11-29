@@ -53,3 +53,9 @@ The Dead Letter Office remains the next content milestone; this pass prioritizes
 - [x] Add restrained warm/cool light spill without moving the chair or changing gameplay.
 - [x] Disable both in Motion: still; restart irregular waits when effects resume.
 - [x] Check independent cycles, still/resume, entrance resets and desktop/phone layouts.
+
+### 2026-11-29 - Quieter, abrupt doorway lighting
+
+- [x] Replace fades with immediate ON/OFF transitions.
+- [x] Shorten each illumination to a single brief glimpse.
+- [x] Add long random waits and a shared quiet period so left/right events cannot cluster.
