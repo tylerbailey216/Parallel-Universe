@@ -1,3 +1,4 @@
+import {createCrescent} from './crescent.js';
 import * as T from '../assets/three.module.js';
 import {inscription} from './inscriptions.js';
 import {carvedFrame} from './frame-art.js';
@@ -58,7 +59,7 @@ export function createLullaby(){
   if(it.kind==='button'){ball(.13,ivory,0,0,0,g).scale.z=.35;for(let x of [-.035,.035])for(let y of [-.035,.035])ball(.016,black,x,y,.05,g)}
   if(it.kind==='bird'){ball(.085,ivory,0,0,0,g).scale.set(1.5,.6,.4);for(let s of [-1,1]){let wing=box(.15,.11,.025,ivory,s*.10,.065,0,g);wing.rotation.z=s*.6}box(.045,.025,.02,gold,.15,0,0,g)}
   if(it.kind==='shoe'){ball(.12,rose,0,0,0,g).scale.set(1.7,.65,.8);ball(.065,black,-.06,.055,0,g).scale.set(1,.2,.7)}
-  if(it.kind==='moon'){ring(.13,.04,gold,0,0,0,g);ball(.12,blue,.07,.04,.03,g).scale.z=.35}
+  if(it.kind==='moon'){createCrescent(g,gold)}
   const target=ball(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g);target.castShadow=false;g.traverse(o=>{if(o.isMesh)o.userData.item=i});
  }
  let saved;try{saved=JSON.parse(localStorage.getItem('parallel-lullaby-v1')||'[]')}catch{saved=[]}const found=new Set(Array.isArray(saved)?saved.filter(i=>Number.isInteger(i)&&i>=0&&i<items.length):[]);if(found.has(4)){mechanism.opened=true;mechanism.revealed=true}if(mechanism.revealed){unease.changed=true;mobile.rotation.y=Math.PI}lid.rotation.x=mechanism.opened?-.9:0;

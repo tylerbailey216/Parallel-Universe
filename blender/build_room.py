@@ -127,8 +127,22 @@ for side in [-1,1]:
         x=.035+i*.011;y=.18+i*.012;moth_line('Moth antenna barb',[(side*(x-.013),y+.016,.03),(side*x,y,.034),(side*(x+.016),y+.004,.03)],.002)
 for name,loc,scale in [('abdomen',(0,-.065,.031),(.028,.029,.106)),('thorax',(0,.065,.035),(.041,.036,.052)),('head',(0,.125,.037),(.028,.022,.028))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=moth_point(*loc));obj=bpy.context.object;obj.name='Moth '+name;obj.scale=scale;obj.data.materials.append(moth_mark)
-for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Iron key',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
+for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Iron key',(-1.7,.7,.35))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
+# Solid crescent: the same intersecting arcs and thickness as the browser mesh.
+R,r,d=.17,.151,.075
+x=(R*R-r*r+d*d)/(2*d);y=math.sqrt(R*R-x*x)
+a=math.atan2(y,x);b=math.atan2(y,x-d)
+points=[]
+for i in range(65):
+    t=a+(math.tau-2*a)*i/64;points.append((R*math.cos(t),R*math.sin(t)))
+for i in range(1,65):
+    t=-b-(math.tau-2*b)*i/64;points.append((d+r*math.cos(t),r*math.sin(t)))
+curve=bpy.data.curves.new('Crescent silhouette','CURVE');curve.dimensions='2D';curve.resolution_u=2;curve.fill_mode='BOTH';curve.extrude=.0175;curve.bevel_depth=.005;curve.bevel_resolution=3
+spline=curve.splines.new('POLY');spline.points.add(len(points)-1)
+for point,(px,py) in zip(spline.points,points):point.co=(px,py,0,1)
+spline.use_cyclic_u=True
+obj=bpy.data.objects.new('FIND_Little moon - solid crescent',curve);bpy.context.collection.objects.link(obj);obj.location=(2.63,1.45,4.9);obj.rotation_euler.x=math.pi/2;obj.data.materials.append(gold)
 # Static portrait: image is packed into the editable source, with no changing-eye effect.
 image=bpy.data.images.load(str(ROOT/'assets'/'victorian-padlock-portrait.png'));image.pack()
 # Keep the solved-state artwork packed and editable alongside the default portrait.

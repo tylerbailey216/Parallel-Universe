@@ -82,4 +82,6 @@ The former per-room discovery/progression entry points now use the shared linked
 
 ## Mirrored versions
 
+The current demo checklist and milestone log live in [design/demo-milestones.md](design/demo-milestones.md). The Still Room and nursery moon collectibles now use a solid beveled crescent instead of a ring covered by a sphere; the editable Still Room Blender source and companion GLB match that refinement. `node tools/crescent.cjs` checks both collectibles and produces desktop/phone silhouette review images.
+
 The working copy is `D:\Parallel Universe`. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to https://tylerbailey216.github.io/Parallel-Universe/. Source/art originals and derived runtime assets are backed up together.
