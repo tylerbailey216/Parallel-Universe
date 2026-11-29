@@ -26,4 +26,7 @@
 
 <dialog id="sound-settings"><div class="eyebrow">LISTEN TO THE HOUSE</div><h2>Leave room for silence.</h2><p>Low hums drift in and fade away. An occasional creak interrupts the quiet. Long silences are part of the atmosphere.</p><label for="sound-volume">Sound volume</label><input id="sound-volume" type="range" min="0" max="100" value="35" aria-label="Sound volume"><p>Sound starts off. Use the Sound button to listen.</p><button id="close-audio">Return to the room</button></dialog>
 <div id="threshold-veil" aria-hidden="true"></div>
-<script type="module" src="src/game.js"></script></body></html>
+<script type="importmap">
+{"imports":{"./src/game.js":"./src/game.js?v=quiet-lights-20261129","./src/gateway.js":"./src/gateway.js?v=quiet-lights-20261129","./src/doorway-lights.js":"./src/doorway-lights.js?v=quiet-lights-20261129"}}
+</script>
+<script type="module">import './src/game.js';</script></body></html>

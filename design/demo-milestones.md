@@ -59,3 +59,9 @@ The Dead Letter Office remains the next content milestone; this pass prioritizes
 - [x] Replace fades with immediate ON/OFF transitions.
 - [x] Shorten each illumination to a single brief glimpse.
 - [x] Add long random waits and a shared quiet period so left/right events cannot cluster.
+
+### 2026-11-29 - Remove the second light cycle and refresh cached modules
+
+- [x] Keep the overhead lamp steady; remove its separate frequent fading cycle.
+- [x] Restrict lighting events to the rare, abrupt doorway switches.
+- [x] Version entrance/lighting module imports so refreshed pages request this release without clearing progress.
