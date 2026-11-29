@@ -11,8 +11,11 @@ import {createSoundscape} from './soundscape.js';
 import {frameView} from './camera-view.js';
 import {createBookcase} from './bookcase.js';
 import {createMoth} from './moth.js';
+import {createWorldLocks} from './world-locks.js';
+import {loadPropDetails} from './prop-detail.js';
 let roundUI,gallery,currentId='still-room',saveKey='parallel-universe-v2',completionTimer,activePuzzle=null;
 const soundscape=createSoundscape({button:document.querySelector('#sound'),volumeInput:document.querySelector('#sound-volume')});
+const worldLocks=createWorldLocks({onUnlock:event=>event.kind==='chamber'?soundscape.completeChamber():soundscape.cue('lock')});
 document.querySelector('#audio-settings').onclick=()=>document.querySelector('#sound-settings').showModal();document.querySelector('#close-audio').onclick=()=>document.querySelector('#sound-settings').close();
 const canvas=document.querySelector('#world');let scene=new T.Scene();scene.background=new T.Color('#111c18');scene.fog=new T.FogExp2('#111c18',.027);
 const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
@@ -143,7 +146,7 @@ canvas.onpointerup=e=>{
  if(!pointers.has(e.pointerId))return;
  if(!gestureMoved&&pointers.size===1){const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
  const hits=ray.intersectObjects(room.children,true),hit=hits.find(h=>h.object.visible&&h.object.parent.visible);
- if(hit?.object.userData.action){const result=activePuzzle?.interact?.(hit.object.userData.action);if(result){message.textContent=result.message;update();if(result.cue)soundscape.cue(result.cue);if(result.final)roundUI.openTest()}}
+ if(hit?.object.userData.action){const result=activePuzzle?.interact?.(hit.object.userData.action);if(result){message.textContent=result.message;update();if(result.unlock||result.cue==='lock'){worldLocks.unlock({id:currentId+'/'+hit.object.userData.action,room:currentId,source:currentId,...result.unlock})}else if(result.cue)soundscape.cue(result.cue);if(result.final)roundUI.openTest()}}
  else if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;if(activePuzzle?.canCollect&&!activePuzzle.canCollect(i)){message.textContent=activePuzzle.blockedHint}else{found.add(i);update();message.textContent=activePuzzle?.onCollect?.(i)||`${items[i].name} remembers your touch.`}}
  else message.textContent='Nothing here… try looking a little further inside.';
  }
@@ -159,13 +162,14 @@ document.querySelector('#hint').onclick=()=>{
  if(step>=3){stopMotion();document.querySelector('#reset').click();setAngle(activePuzzle.round.focus().side);if(activePuzzle.canCollect(hintIndex))hintUntil=performance.now()+7000}
 };
 document.querySelector('#return-room').onclick=()=>{document.querySelector('#complete').close();message.textContent='This room remains unlocked. Your progress is saved.'};
-document.querySelector('#again').onclick=()=>{clearTimeout(completionTimer);found.clear();if(currentId==='still-room'){unease.lookedAway=unease.changed=false;hand.rotation.z=0}activePuzzle.reset();update();document.querySelector('#complete').close();document.querySelector('#reset').click();hintIndex=-1;for(const key of hintSteps.keys())if(key.startsWith(currentId+':'))hintSteps.delete(key);message.textContent=activePuzzle.round.clue()};
+document.querySelector('#again').onclick=()=>{clearTimeout(completionTimer);worldLocks.resetLocal(currentId);found.clear();if(currentId==='still-room'){unease.lookedAway=unease.changed=false;hand.rotation.z=0}activePuzzle.reset();update();document.querySelector('#complete').close();document.querySelector('#reset').click();hintIndex=-1;for(const key of hintSteps.keys())if(key.startsWith(currentId+':'))hintSteps.delete(key);message.textContent=activePuzzle.round.clue()};
 const still={id:'still-room',title:'The Still Room',chapter:'THE FIRST THRESHOLD',intro:'Some things were never meant to leave the frame.',scene,room,items,found,saveKey};
 const garden=createGarden(),lullaby=createLullaby(),puzzles={'still-room':still,'glass-garden':garden,'last-lullaby':lullaby};
+const propDetailsReady=Promise.all(Object.values(puzzles).map(p=>loadPropDetails(p.room,p.id))).then(groups=>{gallery?.refreshPreview();return groups}).catch(error=>{console.warn(error.message);return []});
 Object.values(puzzles).forEach(attachRound);
 portraitImage.material.map=still.round.state.finished?completedPortraitTexture:portraitTexture;portraitImage.userData.completed=still.round.state.finished;
 const canEnter=chamberAccess(puzzles);
-roundUI=createRoundUI(()=>activePuzzle,newlyFinished=>{if(newlyFinished)soundscape.completeChamber();update();message.textContent='The latch gives way. The next chamber is open.';document.querySelector('#complete').showModal()});
+roundUI=createRoundUI(()=>activePuzzle,newlyFinished=>{if(newlyFinished)worldLocks.unlock({id:currentId+'/threshold',room:currentId,source:currentId,kind:'chamber'});update();message.textContent='The latch gives way. The next chamber is open.';document.querySelector('#complete').showModal()});
 function enterPuzzle(id){
  clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;
  const puzzle=puzzles[id]||still;activePuzzle=puzzle;currentId=puzzle.id;soundscape.setRoom(currentId);({scene,room,items,found,saveKey}=puzzle);
@@ -189,6 +193,6 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime
  if(currentId==='still-room'&&unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase };
+export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase, worldLocks, propDetailsReady };
 
 

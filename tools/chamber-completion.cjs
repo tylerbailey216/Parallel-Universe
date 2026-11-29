@@ -14,7 +14,7 @@ for(const viewport of [{width:1440,height:1000},{width:405,height:720}]){
   if(id==='still-room')assert.equal(await p.evaluate(async()=>(await import('/src/game.js')).room.getObjectByName('Static Victorian padlock portrait').userData.completed),false,'Five finds must not change portrait');
   await p.locator('#threshold-button').click();await p.locator('#memory-code').fill('11111');await p.locator('#memory-form button').click();assert.equal(await p.evaluate(()=>window.completionCalls),0,'Wrong answer sounded unlock');
   const answer=await p.evaluate(async id=>(await import('/src/game.js')).puzzles[id].round.config.answer,id);await p.locator('#memory-code').fill(answer);await p.locator('#memory-form button').click();await p.locator('#complete').waitFor({state:'visible'});
-  await p.waitForFunction(async()=>(await import('/src/game.js')).soundscape.snapshot().lastClip==='completion');assert.equal(await p.evaluate(()=>window.completionCalls),1);
+  await p.waitForFunction(async()=>(await import('/src/game.js')).soundscape.snapshot().lastClip==='lock');assert.equal(await p.evaluate(()=>window.completionCalls),1);
   if(id==='still-room'){
    assert.equal(await p.evaluate(async()=>(await import('/src/game.js')).room.getObjectByName('Static Victorian padlock portrait').userData.completed),true);
    await p.locator('#complete-gallery').click();await p.waitForURL('**/#gallery');await p.goto('http://127.0.0.1:8766/#still-room');await p.waitForFunction(()=>document.body.dataset.screen==='room');await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>window.completionCalls),1,'Revisit replayed sound');
