@@ -141,7 +141,7 @@ canvas.onpointerdown=e=>{if(gallery?.active)return;if(motion)stopMotion();pointe
 canvas.onpointermove=e=>{
  if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=[...pointers.values()];
  if(p.length>1){gestureMoved=true;let d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);if(gesture.d>8)setZoom(gesture.z*d/gesture.d);setPan(gesture.px-((p[0].x+p[1].x)/2-gesture.cx)*gesture.worldPerPixel,gesture.py+((p[0].y+p[1].y)/2-gesture.cy)*gesture.worldPerPixel)}
- else{let dx=p[0].x-gesture.x,dy=p[0].y-gesture.y;if(Math.hypot(dx,dy)>7)gestureMoved=true;if(gesture.z>1.05){setPan(gesture.px-dx*gesture.worldPerPixel,gesture.py+dy*gesture.worldPerPixel)}else{setAngle(gesture.a+dx/190);vertical=clamp(gesture.v+dy/220,-1,1)}}
+ else{let dx=p[0].x-gesture.x,dy=p[0].y-gesture.y;if(Math.hypot(dx,dy)>(e.pointerType==='touch'?12:7))gestureMoved=true;if(gesture.z>1.05){setPan(gesture.px-dx*gesture.worldPerPixel,gesture.py+dy*gesture.worldPerPixel)}else{setAngle(gesture.a+dx/190);vertical=clamp(gesture.v+dy/220,-1,1)}}
 };
 const ray=new T.Raycaster();
 canvas.onpointerup=e=>{
@@ -149,7 +149,7 @@ canvas.onpointerup=e=>{
  if(!gestureMoved&&pointers.size===1){const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
  const hits=ray.intersectObjects(room.children,true),hit=hits.find(h=>h.object.visible&&h.object.parent.visible);
  if(hit?.object.userData.action){const result=activePuzzle?.interact?.(hit.object.userData.action);if(result){message.textContent=result.message;update();if(result.unlock||result.cue==='lock'){worldLocks.unlock({id:currentId+'/'+hit.object.userData.action,room:currentId,source:currentId,...result.unlock})}else if(result.cue)soundscape.cue(result.cue);if(result.completed)document.querySelector('#complete').showModal();else if(result.final)roundUI.openTest()}}
- else if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;if(activePuzzle?.canCollect&&!activePuzzle.canCollect(i)){message.textContent=activePuzzle.blockedHint}else{found.add(i);update();message.textContent=activePuzzle?.onCollect?.(i)||`${items[i].name} remembers your touch.`}}
+ else if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;if(activePuzzle?.canCollect&&!activePuzzle.canCollect(i)){message.textContent=activePuzzle.blockedHint}else{found.add(i);const pickup=items[i].pickupSound||(/key/i.test(items[i].name)?'key':/paper|book|page|note|letter|money|bill/i.test(items[i].name)?'paper':null);if(pickup)soundscape.cue(pickup);update();message.textContent=activePuzzle?.onCollect?.(i)||`${items[i].name} remembers your touch.`}}
  else message.textContent='Nothing here… try looking a little further inside.';
  }
  pointers.delete(e.pointerId);if(pointers.size){gestureMoved=true;beginGesture()}else gesture=null;

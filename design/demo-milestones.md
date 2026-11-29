@@ -33,3 +33,15 @@ Checked items describe implemented demo features, not a promise that all art is 
 - [x] Preserve collectible size, position, clue sequence and saved progress.
 
 Next milestone: a complete Dead Letter Office vertical slice, with a clue-driven return to the Still Room, saved remote unlock, and a discoverable fourth frame. Keep the remaining four proposed chambers in design until that round trip works with mouse and touch.
+
+### 2026-11-29 ? Pickup feedback, mobile clock and modeled entrance
+
+- [x] Add metallic key pickup and paper pickup feedback throughout the current chambers, with mute/volume support.
+- [x] Use the supplied clock recording for the Still Room atmosphere.
+- [x] Expand clock interaction to its full case and tolerate natural finger movement.
+- [x] Replace photographic entrance layers with two Blender-built 3D room compositions based on the new landscape/portrait artworks.
+- [x] Keep the chair fixed; add full room rotation, pan and closer zoom, with separate phone controls.
+- [x] Retain subtle randomized light/shadow/title effects, reduced-motion mode and saved-progress navigation.
+- [ ] Check this redesigned entrance and clock on physical phones; browser touch coverage is automated.
+
+The Dead Letter Office remains the next content milestone; this pass prioritizes the requested sound and mobile presentation fixes.

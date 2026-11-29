@@ -3,7 +3,7 @@ import * as T from '../assets/three.module.js';
 // Raised ornament stays on the frame rail, outside the playable aperture.
 // Repeating leaves and pearls share geometry through instancing.
 export function carvedFrame(parent,theme='gilt'){
- const palettes={gilt:['#ad8549','#55412b','#dfba78'],botanical:['#81988c','#344e45','#c3c4a0'],lunar:['#ad897c','#503e49','#dac5aa']};
+ const palettes={mourning:['#514c42','#232420','#8c8779'],gilt:['#ad8549','#55412b','#dfba78'],botanical:['#81988c','#344e45','#c3c4a0'],lunar:['#ad897c','#503e49','#dac5aa']};
  const colors=palettes[theme],root=new T.Group();root.name='Carved frame '+theme;parent.add(root);
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#dad2bd';ctx.fillRect(0,0,256,256);
  let seed=19;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};

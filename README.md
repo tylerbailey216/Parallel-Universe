@@ -2,11 +2,13 @@
 
 Three framed 3D puzzle chambers with quiet dread: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Each round contains **five linked discoveries followed by a cumulative chamber test**. The next chamber opens when that test is solved.
 
-## The photographic gateway
+## The framed 3D entrance
 
-Opening the root URL or `#intro` greets the player with the supplied empty-chair artwork, rebuilt as a live layered cinematic. Slight bounded parallax, pan, pinch/scroll zoom and view controls let the player peer into the scene. The original PNG remains unchanged. Light dips, indistinct shadows, isolated title-letter mutations and optional ambient audio run on independent randomized schedules, not a fixed video loop. Title changes last roughly 2-5 seconds and always restore; controls and accessible title text stay stable. Motion: still disables automatic visual changes and defaults on with reduced-motion preferences. Sound is opt-in; idle intro cues continue indefinitely with long randomized silences. Enter the Still Room preserves any existing progress, and Choose a frame opens the gallery. The brand link returns to the gateway; direct room/gallery links still work.
+Opening the root URL or `#intro` enters a real modeled room inspired by the supplied `The Still Room_ Parallel Universe-1.png` (landscape) and `-2.png` (portrait). Both references remain unchanged. An ornate dark frame encloses plaster walls, empty door recesses, an overhead light and a fixed folding chair. No photographic chair layers or chair animations are used. Separate landscape/portrait geometry switches with viewport shape; text reflows independently, with a touch dock beneath the phone frame. Drag/arrow controls rotate up to 35 degrees each way, pan to inspect the room, and pinch/wheel zoom up to 2.4x. Reset restores the centered view.
 
-The gateway is 2.5D photographic parallax, not a full reconstruction of the unseen room. Its editable layers are packed into `blender/gateway.blend`; regenerate with `blender/build_gateway.py`. Generated assets and exact built-in imagegen prompts are documented in `assets/gateway-generation.md`.
+Light dips, faint shadows, isolated title-letter mutations and optional ambient audio retain independent random schedules. Motion: still disables automatic effects and defaults on for reduced-motion preferences. Sound remains opt-in. Enter the Still Room preserves progress; Choose a frame opens the gallery. Direct room links work as before.
+
+`blender/gateway.blend` contains both editable 3D compositions. Regenerate with `blender/build_gateway.py`; its evaluated geometry exports to `assets/gateway-geometry.json` and batches by material in the browser. The shared carved-frame kit supplies the fine ornament. Previous photographic assets are retained as source history, but no longer load in the entrance.
 
 ## How the rounds work
 
@@ -36,9 +38,9 @@ Walls and backing meshes remain physically separated to prevent the earlier z-fi
 
 ## Atmosphere
 
-Sound starts off on each page visit. The sound settings retain only volume. Sparse creaks, a metallic sound and quiet mechanical cues alternate with long silences. Four longer clips provide intermittent filtered beds: gallery industrial hum, Still Room drone, garden machine hum and nursery bass pulse. Beds begin after 6–10 seconds, play for at most 42 seconds with up to 8-second fades, then leave 35–70 seconds of silence. Some opportunities remain silent. Ambient effects and beds do not overlap; unlocking fades the bed down and takes priority. Room changes fade the old bed; mute, zero volume and hidden tabs stop it.
+Sound starts off on each page visit. The sound settings retain only volume. Sparse creaks, a metallic sound and quiet mechanical cues alternate with long silences. Four longer clips provide intermittent filtered beds: gallery industrial hum, Still Room clock, garden machine hum and nursery bass pulse. Beds begin after 6–10 seconds, play for at most 42 seconds with up to 8-second fades, then leave 35–70 seconds of silence. Some opportunities remain silent. Ambient effects and beds do not overlap; unlocking fades the bed down and takes priority. Room changes fade the old bed; mute, zero volume and hidden tabs stop it.
 
-Mobile AAC copies in `assets/audio/` total about 1.6 MB; only the current area's bed loads after opt-in. Originals remain unchanged. Regenerate with `python tools/prepare_atmosphere.py` and FFmpeg on PATH. Physical phone play has been reported positively by the project owner; measured device frame rate, thermal behavior and headphone/speaker balance remain device-specific tuning checks.
+Small AAC copies in `assets/audio/` reduce mobile downloads; only the current area's bed loads after opt-in. Originals remain unchanged. Regenerate with `python tools/prepare_atmosphere.py` and FFmpeg on PATH. Physical phone play has been reported positively by the project owner; measured device frame rate, thermal behavior and headphone/speaker balance remain device-specific tuning checks.
 
 Unlock records in `parallel-world-locks-v1` are independent of the active room. Future puzzle actions can identify a destination room and a clue without navigating there or exposing a marker. Saved remote changes survive reloads and local room replays. `src/world-locks.js` and the design document describe the event contract; the current puzzles still use their existing local sequences.
 
@@ -85,3 +87,9 @@ The former per-room discovery/progression entry points now use the shared linked
 The current demo checklist and milestone log live in [design/demo-milestones.md](design/demo-milestones.md). The Still Room and nursery moon collectibles now use a solid beveled crescent instead of a ring covered by a sphere; the editable Still Room Blender source and companion GLB match that refinement. `node tools/crescent.cjs` checks both collectibles and produces desktop/phone silhouette review images.
 
 The working copy is `D:\Parallel Universe`. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to https://tylerbailey216.github.io/Parallel-Universe/. Source/art originals and derived runtime assets are backed up together.
+
+## Pickup feedback and clock touch access
+
+All collected key objects use `mixkit-keys-moving-1558.wav`. Paper, books, notes, letters, money and bills use `mixkit-paper-slide-1530.wav`; future items can explicitly set `pickupSound` to `key` or `paper`. Pickup feedback has its own voice and can play over the quiet atmosphere. It respects Sound off, zero volume and hidden tabs, and does not interrupt the bed. Lock/unlocked-container sounds retain their distinct meanings.
+
+The Still Room atmosphere now uses `mixkit-wall-clock-tick-tock-1060.wav` in the existing quiet bed schedule. A small `assets/audio/still-clock.m4a` browser copy reduces the clock download; the original WAV and study drone remain backed up. The whole clock case, including its dial, accepts taps; its small socket remains the visual clue. Touch tolerates 12 pixels of incidental finger movement before interpreting a gesture as a drag. `node tools/pickup-clock.cjs` exercises actual touch pickups, muted feedback and multiple clock-case tap positions. `node tools/gateway.cjs` covers both modeled compositions, phone layouts, effects and navigation.
