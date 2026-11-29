@@ -8,7 +8,7 @@ The room begins with one oblique, readable clue. Future objects are concealed an
 
 The journal records every recovered clue and its engraved mark. Five recovered traces do not finish the round on their own. The lower frame latch, or **Test the chamber**, opens a five-mark ordering test. It draws on all five journal entries. Wrong answers retain progress. Repeated whispers provide a clearer route, and the final test has optional order assistance. No timers, penalties or audio-only clues are required.
 
-The Still Room teaches a key/drawer/letter chain. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
+The Still Room teaches a key/drawer/letter chain, ending with an iron key used on the padlock held in a static Victorian portrait. The portrait has a fixed expression and no changing eyes or look-away effect. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
 
 The gallery previews all three worlds. A new player can enter only the first chamber; later frames open after the preceding test. Direct hash routes respect those unlocks. Once a chamber has opened, replaying another chamber does not revoke access. Five finds without the test do not earn a completion seal. All three completed tests produce the gallery ending.
 
@@ -16,7 +16,7 @@ The gallery previews all three worlds. A new player can enter only the first cha
 
 Finds still use `parallel-universe-v2`, `parallel-garden-v1` and `parallel-lullaby-v1`. The garden/nursery's original mechanism keys remain intact. New chain state uses `parallel-chain-v1-<room-id>`; established access uses `parallel-chambers-unlocked-v1`.
 
-Existing partial finds are retained and their journal entries are reconstructed. The old Still Room heart becomes the drawer letter at the same save index. Existing completed chambers are grandfathered as completed rather than forcing a repeat. To play the new chain from a completed room, choose **Revisit this chamber**, then **Enter again**. Replay clears only that chamber's finds, journal, mechanisms and test completion; other rooms and established access remain saved.
+Existing partial finds are retained and their journal entries are reconstructed. The old Still Room heart becomes the drawer letter at the same save index; the former glass eye becomes the iron key at its existing index and mark. Existing completed chambers are grandfathered as completed rather than forcing a repeat. To play the new chain from a completed room, choose **Revisit this chamber**, then **Enter again**. Replay clears only that chamber's finds, journal, mechanisms and test completion; other rooms and established access remain saved.
 
 ## Play locally and controls
 
@@ -34,7 +34,7 @@ Mobile AAC copies in `assets/audio/` total about 1.6 MB; only the current area's
 
 ## Blender and art
 
-The first room now uses joined bookcase construction: a thin backing, side posts, shelf boards and 28 supported books with covers, spines and aged page blocks. Small chamfers retain the blocky style while catching light. The retired heart-puzzle pillar and recess have been removed from both browser and Blender versions. Invisible selection targets no longer cast shadows; the small winding socket on the wooden clock body (below the unobstructed dial) and portrait socket remain intentional puzzle details.
+The first room now uses joined bookcase construction: a thin backing, side posts, shelf boards and 28 supported books with covers, spines and aged page blocks. Small chamfers retain the blocky style while catching light. The retired heart-puzzle pillar and recess have been removed from both browser and Blender versions. Invisible selection targets no longer cast shadows. The clock's small winding socket sits on its wooden body below the unobstructed dial; the portrait's interaction uses the painted padlock keyhole, with no additional socket covering the image. The portrait texture is packed into the Blender room and exported GLB. Generation details: `assets/victorian-padlock-portrait.md`.
 
 Left/right peeks use a centered, mirrored orbit up to 35 degrees each way at every zoom. The camera stays outside the frame; solid walls and furniture still obscure objects naturally. On desktop the clue panel has its own space beside the scene, so it cannot cover the room. Phone swipe, pinch, pan and optional motion controls remain available.
 
@@ -58,6 +58,7 @@ With the local server running:
 - `node tools/art-review.cjs`: all four scenes on desktop/portrait, with a 220-call room rendering budget. Its visual-review fixture explicitly unlocks chambers without granting finds.
 - `node tools/camera-wall.cjs` and `node tools/mobile.cjs`: close-up pan, wall separation, swipe/pinch/reset and simulated motion/permission fallback.
 - `node tools/view-refinement.cjs`: mirrored camera endpoints, frame clearance, supported books, invisible-target shadows and desktop panel separation, with close-up screenshots at three screen sizes.
+- `node tools/portrait.cjs`: portrait texture, painted padlock target, iron-key discovery and static appearance after turning away and back on desktop/portrait.
 - `node tools/soundscape.cjs`, `node tools/atmosphere.cjs` and `node tools/atmosphere-browser.cjs`: scheduling/cancellation, fades and real AAC playback on desktop/portrait.
 
 The former per-room discovery/progression entry points now use the shared linked-chamber playthrough, so they exercise the current sequential rules rather than the old unordered collection fixtures. Earlier `collect*` and smoke scripts are prototype fixtures; use the checks above for this version.

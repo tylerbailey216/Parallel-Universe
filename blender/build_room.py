@@ -109,8 +109,20 @@ for row,shelf in enumerate([-2.04,-.94,.36,1.66]):
 cube('Hanging brass weight',(-3.06,-.45,4.95),(.30,.18,.75),gold)
 for z in [5.48+i*.12 for i in range(7)]:
     bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.012,major_segments=12,minor_segments=6,location=(-3.06,-.45,z),rotation=(math.pi/2,0,0));bpy.context.object.name='Weight chain';bpy.context.object.data.materials.append(gold)
-for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Wandering moth',(-3.38,1.6,4.95)),('Glass eye',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
+for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1.42)),('Wandering moth',(-3.38,1.6,4.95)),('Iron key',(-1.7,.7,.35)),('Little moon',(2.63,1.45,4.9))]:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
+# Static portrait: image is packed into the editable source, with no changing-eye effect.
+image=bpy.data.images.load(str(ROOT/'assets'/'victorian-padlock-portrait.png'));image.pack()
+portrait_mat=material('Monochrome Victorian portrait',(.8,.8,.8));nodes=portrait_mat.node_tree.nodes
+tex=nodes.new('ShaderNodeTexImage');tex.image=image;portrait_mat.node_tree.links.new(tex.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
+verts=[(-1.15,2.04,4.35)];uvs=[(.5,.5)]
+for i in range(97):
+    a=i*math.tau/96;verts.append((-1.15+.54*math.cos(a),2.04,4.35+.87*math.sin(a)));uvs.append((.5+.5*math.cos(a),.5+.5*math.sin(a)))
+mesh=bpy.data.meshes.new('Oval portrait canvas');mesh.from_pydata(verts,[],[(0,i+1,i+2) for i in range(96)]);mesh.materials.append(portrait_mat)
+uv=mesh.uv_layers.new(name='Portrait UV')
+for poly in mesh.polygons:
+    for li in poly.loop_indices:uv.data[li].uv=uvs[mesh.loops[li].vertex_index]
+obj=bpy.data.objects.new('Static Victorian padlock portrait',mesh);bpy.context.collection.objects.link(obj)
 bpy.ops.object.light_add(type='AREA', location=(-3,-4,7));bpy.context.object.data.energy=1100;bpy.context.object.data.shape='DISK';bpy.context.object.data.size=5
 bpy.ops.object.camera_add(location=(0,-15,7));cam=bpy.context.object;cam.rotation_euler=(math.radians(75),0,0);bpy.context.scene.camera=cam
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=32;scene.world.color=(.14,.14,.14)
