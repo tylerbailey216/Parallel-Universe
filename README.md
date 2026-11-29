@@ -2,6 +2,12 @@
 
 Three framed 3D puzzle chambers with quiet dread: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Each round contains **five linked discoveries followed by a cumulative chamber test**. The next chamber opens when that test is solved.
 
+## The photographic gateway
+
+Opening the root URL or `#intro` greets the player with the supplied empty-chair artwork, rebuilt as a live layered cinematic. Slight bounded parallax, pan, pinch/scroll zoom and view controls let the player peer into the scene. The original PNG remains unchanged. Light dips, indistinct shadows, isolated title-letter mutations and optional ambient audio run on independent randomized schedules, not a fixed video loop. Title changes last roughly 2-5 seconds and always restore; controls and accessible title text stay stable. Motion: still disables automatic visual changes and defaults on with reduced-motion preferences. Sound is opt-in; idle intro cues continue indefinitely with long randomized silences. Enter the Still Room preserves any existing progress, and Choose a frame opens the gallery. The brand link returns to the gateway; direct room/gallery links still work.
+
+The gateway is 2.5D photographic parallax, not a full reconstruction of the unseen room. Its editable layers are packed into `blender/gateway.blend`; regenerate with `blender/build_gateway.py`. Generated assets and exact built-in imagegen prompts are documented in `assets/gateway-generation.md`.
+
 ## How the rounds work
 
 The room begins with one oblique, readable clue. Future objects are concealed and their names/icons are absent from the checklist. A recovered object supplies information or a tool for the next mechanism: a key opens a drawer, a letter points to a clock, a fastening releases another trace. Interaction points blend with the furniture, and collectible materials have less metallic contrast. Hit targets remain generous; difficulty comes from connections and perspective rather than microscopic objects or darkness.
@@ -56,12 +62,13 @@ Run builders with Blender 5.2: `"C:\Program Files\Blender Foundation\Blender 5.2
 
 ## Validation
 
-Every lock now uses `mixkit-gear-metallic-lock-sound-2858.wav`: the clock, painted padlock, drawers, cabinets, garden specimen, music box and chamber tests. `soundscape.cue('lock')`, its `unlock` alias and `completeChamber()` all use this same priority feedback. It fades the atmosphere down, bypasses ambient cooldown and respects Sound off, zero volume and hidden tabs. Wrong answers and repeated inspections do not replay an unlock. The older medieval clip remains backed up as an unused source asset.
+Every lock now uses `mixkit-gear-metallic-lock-sound-2858.wav`: the clock, painted padlock, drawers, cabinets, garden specimen, music box and chamber tests. `soundscape.cue('lock')`, its `unlock` alias and `completeChamber()` all use this same priority feedback. It fades the atmosphere down, bypasses ambient cooldown and respects Sound off, zero volume and hidden tabs. Wrong answers and repeated inspections do not replay an unlock. The older medieval clip remains backed up as an unused source asset. Already-unlocked drawers, containers, clock/portrait mechanisms, specimen controls, the music box and the solved threshold instead use `mixkit-microwave-door-opens-1818.wav` via `cue('open')`. Earlier opened mechanisms remain inspectable after their collectible is found. Opening feedback is rate limited to prevent rapid-tap overlap; it never resets progress or sounds like a new unlock. The same clip can also occur quietly in the gateway ambient mix.
 
 With the local server running:
 
 - `npm test` or `node tools/linked-chambers.cjs`: real mouse/touch play through all five traces and final tests in all three chambers; checks future concealment, side occlusion, wrong-answer feedback, mid-chain saves, journal, unlocks, ending and old-save migration.
 - `node tools/solved-room.cjs` and `node tools/clock-unease.cjs`: saved-state return/revisit/reload, explicit restart, moth structure/close-up review and the restored clock hand shift.
+- `node tools/gateway.cjs` and `node tools/gateway-audio.cjs`: root introduction, desktop/phone layout, bounded view movement, independent effects, title restoration, still/reduced-motion mode, sound opt-in, navigation and indefinite idle audio.
 - `node tools/world-locks.cjs` and `node tools/unlock-feedback.cjs`: local/remote persistence, replay isolation and the metallic default on actual clock, portrait, specimen and music-box actions with mouse/touch.
 - `node tools/round-state.cjs`: replay isolation, established access, journal reset, layered hints and 360×640 control layout.
 - `node tools/art-review.cjs`: all four scenes on desktop/portrait, with a 220-call room rendering budget. Its visual-review fixture explicitly unlocks chambers without granting finds.

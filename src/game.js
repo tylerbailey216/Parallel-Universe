@@ -13,6 +13,7 @@ import {createBookcase} from './bookcase.js';
 import {createMoth} from './moth.js';
 import {createWorldLocks} from './world-locks.js';
 import {loadPropDetails} from './prop-detail.js';
+import {createGateway} from './gateway.js';
 let roundUI,gallery,currentId='still-room',saveKey='parallel-universe-v2',completionTimer,activePuzzle=null;
 const soundscape=createSoundscape({button:document.querySelector('#sound'),volumeInput:document.querySelector('#sound-volume')});
 const worldLocks=createWorldLocks({onUnlock:event=>event.kind==='chamber'?soundscape.completeChamber():soundscape.cue('lock')});
@@ -146,7 +147,7 @@ canvas.onpointerup=e=>{
  if(!pointers.has(e.pointerId))return;
  if(!gestureMoved&&pointers.size===1){const rect=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2),camera);
  const hits=ray.intersectObjects(room.children,true),hit=hits.find(h=>h.object.visible&&h.object.parent.visible);
- if(hit?.object.userData.action){const result=activePuzzle?.interact?.(hit.object.userData.action);if(result){message.textContent=result.message;update();if(result.unlock||result.cue==='lock'){worldLocks.unlock({id:currentId+'/'+hit.object.userData.action,room:currentId,source:currentId,...result.unlock})}else if(result.cue)soundscape.cue(result.cue);if(result.final)roundUI.openTest()}}
+ if(hit?.object.userData.action){const result=activePuzzle?.interact?.(hit.object.userData.action);if(result){message.textContent=result.message;update();if(result.unlock||result.cue==='lock'){worldLocks.unlock({id:currentId+'/'+hit.object.userData.action,room:currentId,source:currentId,...result.unlock})}else if(result.cue)soundscape.cue(result.cue);if(result.completed)document.querySelector('#complete').showModal();else if(result.final)roundUI.openTest()}}
  else if(hit&&hit.object.userData.item!==undefined){let i=hit.object.userData.item;if(activePuzzle?.canCollect&&!activePuzzle.canCollect(i)){message.textContent=activePuzzle.blockedHint}else{found.add(i);update();message.textContent=activePuzzle?.onCollect?.(i)||`${items[i].name} remembers your touch.`}}
  else message.textContent='Nothing here… try looking a little further inside.';
  }
@@ -181,10 +182,11 @@ function enterPuzzle(id){
 }
 gallery=createGallery(renderer,still.room,{gardenRoom:garden.room,lullabyRoom:lullaby.room,canEnter,onEnter:enterPuzzle,onLeave(){roundUI.close();soundscape.setRoom('gallery');clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;const completion=document.querySelector('#complete');if(completion.open)completion.close();document.title='Parallel Universe — The Gallery';queueMicrotask(()=>gallery.refreshPreview())}});
 for(const puzzle of Object.values(puzzles))gallery.setProgress(puzzle.found.size,puzzle.id,puzzle.round.state.finished);
+const gateway=createGateway(renderer,soundscape);
 furnitureReady.then(()=>gallery.refreshPreview());
 function resize(){const rect=canvas.getBoundingClientRect();renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(canvas);resize();let lastTime=0;
-function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;if(gallery.active){gallery.render(dt,t);return}const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000,.05);lastTime=t;if(gateway.active){gateway.render(dt);return}if(gallery.active){gallery.render(dt,t);return}const smooth=1-Math.exp(-9*dt);current+=(angle-current)*smooth;currentVertical+=(vertical-currentVertical)*smooth;currentZoom+=(zoom-currentZoom)*smooth;
  currentPanX+=(panX-currentPanX)*smooth;currentPanY+=(panY-currentPanY)*smooth;
  const view=frameView({angle:current,vertical:currentVertical,zoom:currentZoom,panX:currentPanX,panY:currentPanY,aspect:camera.aspect,mobile:innerWidth<800});
  camera.position.set(...view.eye);camera.lookAt(...view.target);
@@ -193,6 +195,6 @@ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime
  if(currentId==='still-room'&&unease.lookedAway&&!unease.changed&&Math.abs(current)<.18){unease.changed=true;hand.rotation.z=-Math.PI/3}
  dust.position.y=Math.sin(t*.00012)*.08;
  items.forEach((it,i)=>it.group.scale.setScalar(i===hintIndex&&t<hintUntil?1.3+Math.sin(t*.007)*.2:1));glow.intensity=12+Math.sin(t*.003)*.8;renderer.render(scene,camera)}requestAnimationFrame(animate);
-export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase, worldLocks, propDetailsReady };
+export { items, camera, renderer, furnitureReady, unease, room, garden, lullaby, puzzles, soundscape, bookcase, worldLocks, propDetailsReady, gateway };
 
 

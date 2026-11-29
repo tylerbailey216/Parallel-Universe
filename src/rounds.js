@@ -58,10 +58,11 @@ export function attachRound(puzzle){
  puzzle.onCollect=i=>{original.onCollect?.(i);persist();sync();return config.clues[i]+(next()!==(i===4?-1:i+1)?' '+clue():'')};
  puzzle.hintFor=i=>{const step=config.steps[i];if(step?.native)return original.hintFor?.(i)||step.hint;if(i===0)return puzzle.items[i].hint;if(!unlocked(i))return step.hint;return i===1&&puzzle.id==='still-room'?'The drawer has opened. Take the letter from its recess.':puzzle.items[i].hint};
  puzzle.interact=action=>{
+  if(action==='chain-final'&&state.finished)return {message:'The threshold is already unlocked. Your progress is saved.',cue:'open',completed:true};
   if(action==='chain-final')return {message:puzzle.found.size<5?'The latch has five empty memories. Follow the remaining traces first.':clue(),final:puzzle.found.size===5};
-  if(action.startsWith('chain-open-')){const i=Number(action.slice(-1));if(i!==next())return {message:clue()};if(state.opened.has(i))return {message:puzzle.hintFor(i)};state.opened.add(i);persist();sync();return {message:config.steps[i].label+' opens. '+puzzle.hintFor(i),cue:'lock'}}
-  if((action.startsWith('garden-tag-')||action==='sealed-seed')&&next()!==3)return {message:clue()};
-  if(action==='wind-music-box'&&next()!==4)return {message:clue()};
+  if(action.startsWith('chain-open-')){const i=Number(action.slice(-1));if(state.opened.has(i)||puzzle.found.has(i))return {message:config.steps[i].label+' is already unlocked. '+puzzle.hintFor(i),cue:'open'};if(i!==next())return {message:clue()};state.opened.add(i);persist();sync();return {message:config.steps[i].label+' opens. '+puzzle.hintFor(i),cue:'lock'}}
+  if((action.startsWith('garden-tag-')||action==='sealed-seed')&&next()!==3&&!puzzle.found.has(3))return {message:clue()};
+  if(action==='wind-music-box'&&next()!==4&&!puzzle.found.has(4))return {message:clue()};
   return original.interact?.(action);
  };
  puzzle.reset=()=>{original.reset?.();state.opened.clear();state.finished=false;persist();sync()};
