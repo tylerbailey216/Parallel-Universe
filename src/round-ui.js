@@ -1,0 +1,10 @@
+export function createRoundUI(getPuzzle,onFinished){
+ const journal=document.querySelector('#journal'),test=document.querySelector('#final-test'),input=document.querySelector('#memory-code');let help=0;
+ function fillJournal(target){target.replaceChildren();for(const entry of getPuzzle().round.journal()){const row=document.createElement('li'),title=document.createElement('strong'),text=document.createElement('p');title.textContent=entry.name+' · mark '+entry.mark;text.textContent=entry.text;row.append(title,text);target.append(row)}if(!target.children.length){const row=document.createElement('li');row.textContent='No traces recorded yet. Follow the first clue in the room.';target.append(row)}}
+ function openTest(){const p=getPuzzle();if(p.found.size<5)return;help=0;document.querySelector('#test-riddle').textContent=p.round.config.test;document.querySelector('#test-feedback').textContent='Every mark you need is recorded below.';input.value='';fillJournal(document.querySelector('#test-journal'));if(!test.open)test.showModal();if(matchMedia('(min-width:800px)').matches)input.focus()}
+ document.querySelector('#journal-button').onclick=()=>{fillJournal(document.querySelector('#journal-entries'));if(!journal.open)journal.showModal()};document.querySelector('#close-journal').onclick=()=>journal.close();
+ document.querySelector('#threshold-button').onclick=openTest;document.querySelector('#leave-test').onclick=()=>test.close();
+ document.querySelector('#test-hint').onclick=()=>{help++;const p=getPuzzle();document.querySelector('#test-feedback').textContent=help===1?p.round.config.help:'The marks in that order read '+p.round.config.answer+'. Enter them when you are ready.'};
+ document.querySelector('#memory-form').onsubmit=e=>{e.preventDefault();const p=getPuzzle();if(p.round.submit(input.value.trim())){test.close();onFinished()}else{document.querySelector('#test-feedback').textContent='The latch stays still. Check the order against your journal; nothing has been lost.';input.select()}};
+ return {openTest,close(){if(test.open)test.close();if(journal.open)journal.close()}};
+}

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({channel:'msedge',headless:true});
 for(const viewport of [{width:405,height:720},{width:1440,height:1000}]){
- const p=await b.newPage({viewport});const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const p=await b.newPage({viewport});await p.addInitScript(()=>localStorage.setItem('parallel-chambers-unlocked-v1',JSON.stringify(['still-room','glass-garden','last-lullaby'])));const errors=[];p.on('pageerror',e=>errors.push(e.message));
  for(const route of ['gallery','still-room','glass-garden','last-lullaby']){
   await p.goto('http://127.0.0.1:8766/#'+route);await p.waitForTimeout(1400);
   await p.screenshot({path:`.cache/art-${route}-${viewport.width}.png`});

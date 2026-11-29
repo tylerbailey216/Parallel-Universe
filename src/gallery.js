@@ -7,7 +7,7 @@ const destinations=[
  {title:'The Last Lullaby',subtitle:'Someone has left the music playing.',detail:'An empty nursery. A moon that never sets.',status:'OPEN THRESHOLD',button:'Enter the frame'}
 ];
 
-export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLeave}){
+export function createGallery(renderer,room,{gardenRoom,lullabyRoom,canEnter=()=>true,onEnter,onLeave}){
  const scene=new T.Scene();scene.background=new T.Color('#101b19');scene.fog=new T.Fog('#101b19',15,35);
  const camera=new T.PerspectiveCamera(37,1,.1,60),art=new T.Group();scene.add(art);
  const material=(color,metalness=0)=>new T.MeshStandardMaterial({color,metalness,roughness:metalness?.42:.85});
@@ -44,16 +44,16 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
  }
  const seals=[],completionLights=[];
  for(let i=0;i<3;i++){const glow=new T.PointLight('#d5c28a',0,5);glow.position.set(0,0,2);portals[i].add(glow);completionLights.push(glow);const seal=ball(.13,gold,0,-1.72,.05,portals[i]);seal.visible=false;seals.push(seal)}
- let active=false,index=0,currentIndex=0,progress=[0,0,0],transition=false,down=null,drift=0;
+ let active=false,index=0,currentIndex=0,progress=[0,0,0],solved=[false,false,false],transition=false,down=null,drift=0;
  const ui=document.querySelector('#gallery-ui'),enter=document.querySelector('#enter-frame');
- function update(){const d=destinations[index],completed=progress[index]===5;document.querySelector('#gallery-room-title').textContent=d.title;document.querySelector('#gallery-room-subtitle').textContent=d.subtitle;document.querySelector('#gallery-status').textContent=completed?'THE FRAME REMEMBERS':d.status;enter.textContent=completed?'Revisit the frame':d.button;document.querySelector('#gallery-position').textContent=`${index+1} / 3`;document.querySelectorAll('.gallery-dot').forEach((button,i)=>{button.setAttribute('aria-current',String(i===index))});document.querySelector('#gallery-progress').textContent=`${progress.filter(n=>n===5).length} / 3 FRAMES REMEMBER`;document.querySelector('.gallery-heading p').textContent=progress.every(n=>n===5)?'Three worlds remember you. The house has gone quiet.':'Every frame holds a place. Not every place wants to be found.';seals.forEach((seal,i)=>{seal.visible=progress[i]===5;completionLights[i].intensity=progress[i]===5?4:0})}
+ function update(){const d=destinations[index],completed=solved[index],unlocked=canEnter(routes[index]);document.querySelector('#gallery-room-title').textContent=d.title;document.querySelector('#gallery-room-subtitle').textContent=unlocked?d.subtitle:'Complete the previous chamber test to open this frame.';document.querySelector('#gallery-status').textContent=completed?'THE FRAME REMEMBERS':unlocked?d.status:'SEALED THRESHOLD';enter.textContent=completed?'Revisit the frame':unlocked?d.button:'Chamber sealed';enter.disabled=!unlocked;document.querySelector('#gallery-position').textContent=`${index+1} / 3`;document.querySelectorAll('.gallery-dot').forEach((button,i)=>{button.setAttribute('aria-current',String(i===index))});document.querySelector('#gallery-progress').textContent=`${solved.filter(Boolean).length} / 3 FRAMES REMEMBER`;document.querySelector('.gallery-heading p').textContent=solved.every(Boolean)?'Three worlds remember you. The house has gone quiet.':'Every frame holds a place. Not every place wants to be found.';seals.forEach((seal,i)=>{seal.visible=solved[i];completionLights[i].intensity=solved[i]?4:0})}
  function select(next){if(transition)return;index=(next+3)%3;update()}
  document.querySelector('#gallery-prev').onclick=()=>select(index-1);document.querySelector('#gallery-next').onclick=()=>select(index+1);document.querySelectorAll('.gallery-dot').forEach((button,i)=>button.onclick=()=>select(i));
  async function navigate(screen){if(transition)return;transition=true;document.body.classList.add('changing-room');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:280));location.hash=screen;await new Promise(r=>setTimeout(r,80));document.body.classList.remove('changing-room');transition=false}
  enter.onclick=()=>navigate(routes[index]);
  document.querySelector('#next-frame').onclick=()=>{document.querySelector('#complete').close();navigate(routes[Math.min(index+1,2)])};
  document.querySelector('#back-gallery').onclick=()=>navigate('gallery');document.querySelector('#complete-gallery').onclick=()=>{document.querySelector('#complete').close();navigate('gallery')};
- function route(){const wasActive=active;active=!routes.includes(location.hash.slice(1));document.body.dataset.screen=active?'gallery':'room';ui.inert=!active;
+ function route(){const requested=location.hash.slice(1);if(routes.includes(requested)&&!canEnter(requested)){index=routes.indexOf(requested);history.replaceState(null,'','#gallery')}const wasActive=active;active=!routes.includes(location.hash.slice(1));document.body.dataset.screen=active?'gallery':'room';ui.inert=!active;
   for(const node of document.querySelectorAll('main,aside,footer,.zoom-control,#back-gallery,#motion'))node.inert=active;
   if(active){onLeave();update();if(!wasActive)requestAnimationFrame(()=>enter.focus({preventScroll:true}))}else{index=routes.indexOf(location.hash.slice(1));onEnter(location.hash.slice(1));update();requestAnimationFrame(()=>document.querySelector('#back-gallery').focus({preventScroll:true}))}
  }
@@ -63,7 +63,7 @@ export function createGallery(renderer,room,{gardenRoom,lullabyRoom,onEnter,onLe
  renderer.domElement.addEventListener('pointercancel',()=>down=null);
  addEventListener('keydown',e=>{if(!active||e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();select(index+1)}if(e.key==='ArrowLeft'){e.preventDefault();select(index-1)}});
  update();route();
- return {get active(){return active},refreshPreview(){sources.forEach((source,i)=>{portals[i].remove(miniatures[i]);const miniature=preview(source);portals[i].add(miniature);miniatures[i]=miniature})},setProgress(count,id='still-room'){progress[routes.indexOf(id)]=count;update()},render(dt,t){
+ return {get active(){return active},refreshPreview(){sources.forEach((source,i)=>{portals[i].remove(miniatures[i]);const miniature=preview(source);portals[i].add(miniature);miniatures[i]=miniature})},setProgress(count,id='still-room',finished=false){const i=routes.indexOf(id);progress[i]=count;solved[i]=finished;update()},render(dt,t){
   currentIndex+=(index-currentIndex)*(1-Math.exp(-7*dt));const rect=renderer.domElement.getBoundingClientRect();camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();const mobile=innerWidth<800;
   drift=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.sin(t*.00015)*.035;
   portals.forEach((portal,i)=>{let relative=i-currentIndex;while(relative>1.5)relative-=3;while(relative< -1.5)relative+=3;portal.position.x=relative*4});

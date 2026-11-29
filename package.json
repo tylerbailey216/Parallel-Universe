@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node tools/linked-chambers.cjs",
+    "test:round-state": "node tools/round-state.cjs"
   },
   "keywords": [],
   "author": "",

@@ -1,79 +1,62 @@
 # Parallel Universe
 
-Three playable framed 3D hidden-object puzzles: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Drag to peer around each frame, or use the angle slider / arrow keys. Find five misplaced keepsakes in each room. Each room saves progress independently in this browser. Sound starts off; optional environmental audio leaves long stretches of silence.
+Three framed 3D puzzle chambers with quiet dread: **The Still Room**, **The Glass Garden**, and **The Last Lullaby**. Each round contains **five linked discoveries followed by a cumulative chamber test**. The next chamber opens when that test is solved.
 
-## Growing difficulty and atmosphere
+## How the rounds work
 
-The Still Room teaches observation and side views. The Glass Garden adds a visual symbol sequence: read the plaque and tap the botanical tags in that order to release the clockwork seed's cover. The Last Lullaby adds dependencies: find the key and paper instructions, wind the moon-marked music box, then look away and return to reveal its final keepsake. Completion offers Next frame to follow this curve; every room remains freely accessible from the gallery.
+The room begins with one oblique, readable clue. Future objects are concealed and their names/icons are absent from the checklist. A recovered object supplies information or a tool for the next mechanism: a key opens a drawer, a letter points to a clock, a fastening releases another trace. Interaction points blend with the furniture, and collectible materials have less metallic contrast. Hit targets remain generous; difficulty comes from connections and perspective rather than microscopic objects or darkness.
 
-Hints become more specific on repeated requests, eventually helping with the viewing angle and object size. They do not automatically solve mechanisms. Wrong choices have readable feedback without timers or punishment sounds. Mechanism progress uses `parallel-garden-mechanism-v1` and `parallel-lullaby-mechanism-v1`; existing finds are retained, including previously collected gated keepsakes. Replay resets only the selected room.
+The journal records every recovered clue and its engraved mark. Five recovered traces do not finish the round on their own. The lower frame latch, or **Test the chamber**, opens a five-mark ordering test. It draws on all five journal entries. Wrong answers retain progress. Repeated whispers provide a clearer route, and the final test has optional order assistance. No timers, penalties or audio-only clues are required.
 
-Sound is opt-in on each visit. The sound settings button opens a volume control; only that preference is remembered. Four supplied WAVs provide filtered, softly positioned creaks, a small metallic sound and a quiet mechanical lock cue. Ambient opportunities are 45–90 seconds apart, sometimes remain silent, and stop after three sounds per room visit. Clips never overlap and stop when muted, the room changes or the tab is hidden. Collection tones have been removed. Every required clue also exists visually or in text.
+The Still Room teaches a key/drawer/letter chain. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
 
-The four longer supplied clips now provide intermittent atmosphere: industrial hum in the gallery, a low drone in the Still Room, machine hum in the Glass Garden, and a subdued bass pulse in the nursery. These are quiet filtered passages, not continuous music loops. Sound begins with 6–10 seconds of silence; passages last at most 42 seconds with up to 8-second fades, followed by 35–70 seconds of silence. Some opportunities remain silent. Longer recordings use varying excerpts. Short effects and atmosphere never overlap. Room changes fade the old bed out over 0.6 seconds; mute, zero volume and hidden tabs stop it immediately. Slow in/out envelopes supply tension without a sudden payoff. Headphone and physical-phone listening remains a tuning follow-up.
+The gallery previews all three worlds. A new player can enter only the first chamber; later frames open after the preceding test. Direct hash routes respect those unlocks. Once a chamber has opened, replaying another chamber does not revoke access. Five finds without the test do not earn a completion seal. All three completed tests produce the gallery ending.
 
-`assets/audio/*.m4a` are mono 32 kHz AAC copies (about 1.6 MB total), loaded only after opt-in and only for the current area. Original WAVs remain unchanged. Regenerate with `python tools/prepare_atmosphere.py` using FFmpeg on PATH. `node tools/atmosphere.cjs` checks scheduling, fades, quiet levels, cancellation and decoding races; `node tools/atmosphere-browser.cjs` checks real browser decoding and playback of all four beds.
+## Saves and replay
 
-`node tools/soundscape.cjs` checks audio scheduling and cancellation. `node tools/progression.cjs` plays the full difficulty curve on desktop and touch, checks intermediate saves and the ending, decodes the real WAVs, and checks phone audio settings. The original audio files remain unchanged. Blender companion scenes and GLB exports include the new tags, cover and music box. A dedicated materials, lighting and ornate-frame polish pass remains on the art agenda.
+Finds still use `parallel-universe-v2`, `parallel-garden-v1` and `parallel-lullaby-v1`. The garden/nursery's original mechanism keys remain intact. New chain state uses `parallel-chain-v1-<room-id>`; established access uses `parallel-chambers-unlocked-v1`.
 
-## The gallery
+Existing partial finds are retained and their journal entries are reconstructed. The old Still Room heart becomes the drawer letter at the same save index. Existing completed chambers are grandfathered as completed rather than forcing a repeat. To play the new chain from a completed room, choose **Revisit this chamber**, then **Enter again**. Replay clears only that chamber's finds, journal, mechanisms and test completion; other rooms and established access remain saved.
 
-The default screen is a 3D gallery with three playable framed worlds. Swipe, use the previous/next buttons, or select a diamond to choose a frame. Tap the selected frame or Enter the frame to play. Each frame now previews its actual puzzle room.
+## Play locally and controls
 
-The Gallery button returns from a room without losing browser-local progress. The completion dialog also offers Return to gallery. Each completed room gains a gold seal and warm glow, the gallery count increases to 3 / 3, and its entry button becomes Revisit the frame. When all three are complete, the gallery closes with “Three worlds remember you. The house has gone quiet.” The hint button becomes Replay this room after completion, opening the replay dialog; Enter again resets only that room. Hash routes `#gallery`, `#still-room`, `#glass-garden` and `#last-lullaby` support direct links and browser history. Screen transitions fade briefly; reduced-motion preferences disable that fade and gallery camera drift.
+Run `python -m http.server 8766 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:8766. Serve over HTTP, rather than opening index.html directly. The Three.js engine is vendored in assets; Google Fonts is optional. A modern WebGL browser is required.
 
-`node tools/gallery.cjs` verifies desktop and 9:16 gallery navigation/swiping, all three room entries, room return, a complete puzzle, persistence and completion markers. Room regression tools use the direct `#still-room` route.
+Desktop: drag to change viewpoint, scroll or use Peer Closer to zoom, and click to inspect. Phone: swipe to peer, pinch to zoom from 1× to 2.5×, and tap. When zoomed, drag pans the close-up; the viewing-angle controls still adjust perspective. Reset view restores the overview. Optional motion controls request sensor permission only when enabled; touch remains available if permission/sensors are absent. The layout supports portrait/9:16 and safe-area insets, with a scrollable clue area and journal on small screens.
 
-The Glass Garden is a brighter conservatory with a botanical silver frame, planting bench, tiled floor, dry fountain and five keepsakes: amber beetle, silver snail, glass feather, clockwork seed and fallen star. The snail and feather are hidden by foreground objects until viewed from the side. After a collection and a look away, a group of plant shadows quietly changes direction. This is an intentional story event; walls and glass panels remain stable. Its independent save key is `parallel-garden-v1`; existing Still Room saves are preserved. `node tools/garden.cjs` verifies touch/desktop collection, occlusion, completion, replay, the shadow moment and independent room saves.
+Walls and backing meshes remain physically separated to prevent the earlier z-fighting glitch. Static decoration is batched by material and shadow settings; controls, covers, collectibles, story animations and named architecture remain independent. `src/rounds.js` contains the round graphs and physical mechanisms; `src/round-ui.js` contains the journal and final-test inspection UI.
 
-The Last Lullaby is a moonlit nursery with a rose-metal frame, ivory crib, curtains, toy chest, warm lamp and hanging mobile. Its five keepsakes are a music-box key, porcelain button, paper bird, tiny slipper and unwinding moon. The button and bird require side views. After a collection and a look away, the mobile quietly faces the other way. Its independent save key is `parallel-lullaby-v1`. `node tools/lullaby.cjs` checks desktop/touch collection, occlusion, the mobile change, independent replay/save behavior and the all-three gallery ending.
+## Atmosphere
 
-## Play locally
+Sound starts off on each page visit. The sound settings retain only volume. Sparse creaks, a metallic sound and quiet mechanical cues alternate with long silences. Four longer clips provide intermittent filtered beds: gallery industrial hum, Still Room drone, garden machine hum and nursery bass pulse. Beds begin after 6–10 seconds, play for at most 42 seconds with up to 8-second fades, then leave 35–70 seconds of silence. Some opportunities remain silent. Effects and beds do not overlap. Room changes fade the old bed; mute, zero volume and hidden tabs stop it.
 
-### Portrait / phone controls
+Mobile AAC copies in `assets/audio/` total about 1.6 MB; only the current area's bed loads after opt-in. Originals remain unchanged. Regenerate with `python tools/prepare_atmosphere.py` and FFmpeg on PATH. Physical phone play has been reported positively by the project owner; measured device frame rate, thermal behavior and headphone/speaker balance remain device-specific tuning checks.
 
-The phone layout is designed for portrait screens, including 9:16, with safe-area spacing for notches and home indicators. Swipe across the scene to peer horizontally and vertically. Pinch to zoom smoothly from 1× to 2.5×, or use the Peer Closer slider. Tap keepsakes to collect. Reset view restores the overview. Desktop users can also scroll over the scene to zoom.
+## Blender and art
 
-While zoomed in, drag to pan the close-up horizontally and vertically. Two-finger movement pans while pinching. The angle slider, side buttons and optional motion controls still adjust the viewing perspective. Zooming back out recenters the pan; Reset view clears pan, angle and zoom. `node tools/camera-wall.cjs` checks zoomed panning at the angle limit, pan reversal/reset and the physical separation of the wallpaper from its backing. Those surfaces previously shared the exact same front depth, causing unintended z-fighting; the backing now sits behind the complete wall slab.
+The root reference PNGs remain preserved. Frame geometry draws on their carved scrollwork, stepped mouldings and foliage. Each chamber retains its gilded, botanical or lunar finish. Browser wood, fabric, plaster and metal variation are generated locally.
 
-Motion off/on enables optional device-orientation controls over HTTPS. Permission is requested only when the button is tapped. Hold the phone comfortably when enabling it; Reset view recalibrates. Touching the room turns motion off so touch remains predictable. Missing sensors, denied permission, and unsupported browsers retain touch controls. This uses in-game touch gestures; browser edge navigation remains controlled by the phone/browser.
+- `blender/still_room.blend`: editable room/furniture source; regenerate with `blender/build_room.py`. Runtime desk/chair meshes load from `assets/furniture.json`, then batch by material. The complete GLB is also retained.
+- `blender/glass_garden.blend`: conservatory, sculpted leaves and puzzle prop markers; regenerate with `blender/build_garden.py`.
+- `blender/last_lullaby.blend`: nursery, mobile, music box and prop markers; regenerate with `blender/build_lullaby.py`.
+- `blender/gallery.blend`: gallery companion source; regenerate with `blender/build_gallery.py`.
+- `blender/frame_studies.blend`: separately editable frame kit; regenerate with `blender/build_frame_studies.py`.
+- `blender/chamber_mechanisms.blend`: named action/cover/latch placement blockout for the three linked rounds, with `assets/chamber_mechanisms.glb`; regenerate with `blender/build_chamber_mechanisms.py`.
 
-Validation: `node tools/smoke.cjs`, `node tools/collect.cjs`, and `node tools/mobile.cjs` with the local server running. Motion tests simulate sensor events and permission responses; physical iOS/Android motion feel still requires a device check.
+Run builders with Blender 5.2: `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python <builder-path>`. Companion scenes are editable art sources, not complete loaded runtime scenes. Garden/nursery architecture, folded leaves and new mechanism geometry currently run in JavaScript. The mechanism kit is a placement blockout; final circular clasps, sockets and live states are in `src/rounds.js`.
 
-From this folder run `python -m http.server 8766 --bind 127.0.0.1`, then visit http://127.0.0.1:8766. Serve over HTTP rather than opening index.html directly. The 3D engine is vendored in assets; Google Fonts is optional. Modern WebGL browser required.
+## Validation
 
-## Blender
+With the local server running:
 
-Open `blender/still_room.blend` in Blender 5.2. Regenerate with `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python blender/build_room.py`. The script creates named furniture, materials and FIND_ objects, then exports `assets/still_room.glb` and `assets/furniture.json`.
+- `npm test` or `node tools/linked-chambers.cjs`: real mouse/touch play through all five traces and final tests in all three chambers; checks future concealment, side occlusion, wrong-answer feedback, mid-chain saves, journal, unlocks, ending and old-save migration.
+- `node tools/round-state.cjs`: replay isolation, established access, journal reset, layered hints and 360×640 control layout.
+- `node tools/art-review.cjs`: all four scenes on desktop/portrait, with a 220-call room rendering budget. Its visual-review fixture explicitly unlocks chambers without granting finds.
+- `node tools/camera-wall.cjs` and `node tools/mobile.cjs`: close-up pan, wall separation, swipe/pinch/reset and simulated motion/permission fallback.
+- `node tools/soundscape.cjs`, `node tools/atmosphere.cjs` and `node tools/atmosphere-browser.cjs`: scheduling/cancellation, fades and real AAC playback on desktop/portrait.
 
-The browser now loads the Blender-authored desk and tufted chair from furniture.json, including evaluated bevels, turned legs, inset drawers and brass details. The JSON is a small static mesh interchange format used by src/room-detail.js; the complete GLB remains available for Blender/other engines. Procedural furniture is retained as a fallback if that download fails. Room architecture and props still use the browser scene in src/game.js; the companion Blender scene is not a complete visual match. Browser walnut, fabric and wallpaper surfaces are generated locally without external texture downloads.
+The former per-room discovery/progression entry points now use the shared linked-chamber playthrough, so they exercise the current sequential rules rather than the old unordered collection fixtures. Earlier `collect*` and smoke scripts are prototype fixtures; use the checks above for this version.
 
-`blender/gallery.blend` is an editable gallery companion with three frames, preview set pieces, and an instance of the room artwork. Regenerate using Blender with `--background --python blender/build_gallery.py` after generating still_room.blend. Runtime gallery art and navigation are in src/gallery.js; the native gallery scene is an art starting point rather than a rendered asset used by the browser.
+## Mirrored versions
 
-`blender/glass_garden.blend` and `assets/glass_garden.glb` are generated with `blender/build_garden.py`. They contain editable conservatory architecture, botanical frame, plants, bench, fountain and named FIND_ marker objects. The browser garden is currently procedural in src/garden.js; these native assets are a companion for later art refinement, rather than the loaded runtime geometry.
-
-`blender/last_lullaby.blend` and `assets/last_lullaby.glb` are generated with `blender/build_lullaby.py`. They contain editable nursery architecture, frame, crib, curtains, chest, lamp, mobile and named FIND_ marker objects. Runtime nursery art is procedural in src/lullaby.js; these native assets are a companion art source.
-
-## Art direction
-
-Ornate gilded portals in a faded green gallery; miniature walnut furniture, oxblood upholstery, tarnished brass and subtle unease. The five original PNG references are preserved at the root. This first pass draws from their ornate framing; it does not yet use the reference images as finished frame textures.
-
-The frame refinement adds raised leaf reliefs, curling corner scrolls, stepped dark channels, fine pearl borders and crest details. The Still Room uses aged gilding, the garden verdigris silver, and the nursery rose metal with a lunar crest. These are 3D geometry in `src/frame-art.js`, inspired by the supplied carved-frame references. Repeated ornament is instanced and fixed mouldings are batched by material. The gallery previews share the same artwork; their oversized exterior backdrops are excluded so they do not cover the gallery wall.
-
-The garden has softer daylight fill and textured limestone/terracotta. The nursery has quieter moonlight fill and grain, fabric and plaster variation. Materials are generated locally; no extra image downloads are needed. This is a frame and surface refinement, with further furniture, botanical forms and physical-device performance tuning still ahead.
-
-The garden now uses folded, tapered leaf geometry with restrained midribs, varied blade angles and rolled terracotta rims. These replace the original stacked oval leaves. `src/botanical.js` supplies the browser plants; the editable garden Blender scene and GLB have been regenerated with corresponding sculpted leaves.
-
-Static opaque detail is combined by material and shadow settings in `src/static-batch.js`, including the Blender furniture after loading. Collectibles, mechanism controls, the clock hand, mobile, portrait eyes, transparent surfaces and named wall/backing meshes keep independent identities. Geometry, UVs and normals are preserved; puzzle occlusion still uses the visible 3D surfaces. Exterior backdrops remain separate so gallery previews can hide them correctly. The Blender sources remain individually editable.
-
-At a fresh 405 × 720 portrait view, renderer calls (including shadows) changed from 985 to 128 in the Still Room, 469 to 160 in the garden, and 482 to 82 in the nursery. These are rendering-work measurements, not physical-phone frame-rate claims. Garden triangles also fell from 92,640 to 75,728 with the new foliage. `node tools/art-review.cjs` reports current counts and checks a 220-call room budget at portrait and desktop sizes. `node tools/discovery.cjs` verifies loaded/batched furniture and the actual side-view reveals; progression, camera, gallery and mobile regression tools check the player-facing behavior. Device frame rate, thermal behavior and speaker/headphone balance still need a physical phone check.
-
-Open `blender/frame_studies.blend` for the editable three-frame art kit, or regenerate with Blender `--background --python blender/build_frame_studies.py`. Its GLB is `assets/frame_studies.glb`. Native materials include procedural aged-metal bump; this companion kit is an art source, while the browser uses the JavaScript geometry. `node tools/art-review.cjs` captures all four scenes on desktop and portrait and reports render counts. Full progression and camera regression checks remain applicable.
-
-## Mirrored saves
-
-The working copy is D:\Parallel Universe. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to GitHub Pages when Pages is enabled for Actions. Expected play URL: https://tylerbailey216.github.io/Parallel-Universe/.
-
-These are three evolving puzzles with no server accounts. In The Still Room, the heart hides behind a projecting library pillar and the moth behind a hanging brass weight. Both require a side view; raycasts respect physical occlusion. Hints move to the relevant viewing side. The portrait and clock quietly change after a collection and a look away; replay resets the moment. This revised arrangement uses browser-local save key `parallel-universe-v2`, so older prototype completions do not pre-complete that puzzle.
-
-Run `node tools/discovery.cjs` to verify loaded Blender furniture, centered occlusion, side reveals, the look-away event and persistent progress at desktop and 9:16. Existing collection, touch and layout checks remain in tools/. Physical phone tuning remains an on-device follow-up.
+The working copy is `D:\Parallel Universe`. Significant passes are committed and pushed to https://github.com/tylerbailey216/Parallel-Universe. GitHub Actions publishes main to https://tylerbailey216.github.io/Parallel-Universe/. Source/art originals and derived runtime assets are backed up together.
