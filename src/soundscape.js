@@ -1,4 +1,4 @@
-const clips={slow:'mixkit-slow-creaking-floorboard-178.wav',fast:'mixkit-fast-creaking-floorboard-177.wav',metal:'mixkit-metal-tool-falling-820.wav',lock:'mixkit-old-medieval-door-lock-187.wav'};
+const clips={slow:'mixkit-slow-creaking-floorboard-178.wav',fast:'mixkit-fast-creaking-floorboard-177.wav',metal:'mixkit-metal-tool-falling-820.wav',lock:'mixkit-old-medieval-door-lock-187.wav',completion:'mixkit-gear-metallic-lock-sound-2858.wav'};
 const profiles={gallery:['slow'], 'still-room':['slow','fast'],'glass-garden':['slow','metal'],'last-lullaby':['slow','fast']};
 const beds={gallery:'assets/audio/gallery-hum.m4a','still-room':'assets/audio/still-drone.m4a','glass-garden':'assets/audio/garden-hum.m4a','last-lullaby':'assets/audio/nursery-pulse.m4a'};
 
@@ -17,13 +17,19 @@ export function createSoundscape({button,volumeInput,eventTarget=document,isHidd
   if(!bank.has(name))bank.set(name,(async()=>{const response=await fetch(new URL('../'+clips[name],import.meta.url));if(!response.ok)throw Error('Sound unavailable');const buffer=await context.decodeAudioData(await response.arrayBuffer());let peak=0;for(let c=0;c<buffer.numberOfChannels;c++){const samples=buffer.getChannelData(c);for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]))}return {buffer,level:peak>.001?.6/peak:0}})().catch(()=>null));
   return bank.get(name);
  }
- async function play(name,pan,level=.35){
-  if(!available()||playing||voices.size||now()-lastPlayed<30000)return false;const ticket=epoch,data=await load(name);if(!data||ticket!==epoch||!available()||playing||voices.size)return false;
-  const source=context.createBufferSource(),gain=context.createGain(),filter=context.createBiquadFilter(),panner=context.createStereoPanner();source.buffer=data.buffer;filter.type='lowpass';filter.frequency.value=2200;panner.pan.value=pan;
+ async function play(name,pan,level=.35,priority=false){
+  if(!available()||playing||(!priority&&(voices.size||now()-lastPlayed<30000)))return false;const ticket=epoch,data=await load(name);if(!data||ticket!==epoch||!available()||playing||(!priority&&voices.size))return false;
+  const source=context.createBufferSource(),gain=context.createGain(),filter=context.createBiquadFilter(),panner=context.createStereoPanner();source.buffer=data.buffer;filter.type='lowpass';filter.frequency.value=priority?10000:2200;panner.pan.value=pan;
   const t=context.currentTime,duration=data.buffer.duration;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(2,data.level)*level,t+Math.min(.25,duration/3));gain.gain.setValueAtTime(Math.min(2,data.level)*level,t+Math.max(.25,duration-.5));gain.gain.linearRampToValueAtTime(0,t+duration);
   source.connect(filter).connect(panner).connect(gain).connect(master);source.onended=()=>{if(playing===source)playing=null;source.disconnect();filter.disconnect();panner.disconnect();gain.disconnect()};playing=source;lastPlayed=now();lastClip=name;source.start();return true;
  }
  function schedule(){cancel();if(!enabled||isHidden()||volume===0||ambientCount>=3)return;const delay=45000+random()*45000;due=now()+delay;timer=setTimer(async()=>{timer=null;due=null;if(!available()){schedule();return}if(random()>.35){const list=profiles[room]||profiles.gallery,name=list[Math.floor(random()*list.length)];if(await play(name,random()>.5?.65:-.65))ambientCount++}schedule()},delay)}
+ function completeChamber(){
+  if(!available())return Promise.resolve(false);
+  // Progress feedback takes precedence over sparse ambience and its cooldown.
+  epoch++;cancel();cancelBed();stop();stopBeds(.15);schedule();scheduleBed(35000+random()*35000);
+  return play('completion',0,.55,true);
+ }
  function loadBed(id){
   if(!bedBank.has(id))bedBank.set(id,(async()=>{const response=await fetch(new URL('../'+beds[id],import.meta.url));if(!response.ok)throw Error('Atmosphere unavailable');const buffer=await context.decodeAudioData(await response.arrayBuffer());let peak=0;for(let c=0;c<buffer.numberOfChannels;c++){const data=buffer.getChannelData(c);for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]))}return {buffer,level:peak>.001?Math.min(2,.6/peak):0}})().catch(()=>null));
   return bedBank.get(id);
@@ -54,5 +60,5 @@ export function createSoundscape({button,volumeInput,eventTarget=document,isHidd
  if(volumeInput)volumeInput.oninput=()=>{const previous=volume;volume=Math.max(0,Math.min(1,Number(volumeInput.value)/100));try{localStorage.setItem('parallel-audio-volume',String(volume))}catch{}if(master)master.gain.setTargetAtTime(enabled?volume:0,context.currentTime,.05);if(volume===0){epoch++;cancel();cancelBed();stop();stopBeds()}else if(previous===0){prepareBed();schedule();scheduleBed()} };
  eventTarget.addEventListener('visibilitychange',()=>{epoch++;cancel();cancelBed();stop();stopBeds();if(!isHidden()){schedule();scheduleBed()}});
  eventTarget.addEventListener('pointerdown',()=>{if(enabled&&context&&context.state!=='running')context.resume().then(()=>{if(timer===null)schedule();if(bedTimer===null&&!voices.size)scheduleBed()}).catch(()=>{})});
- return {get ready(){return ready},get bedReady(){return bedReady},get enabled(){return enabled},setRoom(id){room=id;epoch++;cancel();cancelBed();stop();stopBeds(.6);ambientCount=0;prepareBed();schedule();scheduleBed()},cue(name='lock'){if(clips[name])return play(name,0,.24);return Promise.resolve(false)},snapshot(){return {enabled,room,volume,due,bedDue,ambientCount,lastClip,lastBed,playing:!!playing,bedPlaying:voices.size>0}},dispose(){enabled=false;epoch++;cancel();cancelBed();stop();stopBeds()}};
+ return {get ready(){return ready},get bedReady(){return bedReady},get enabled(){return enabled},completeChamber,setRoom(id){room=id;epoch++;cancel();cancelBed();stop();stopBeds(.6);ambientCount=0;prepareBed();schedule();scheduleBed()},cue(name='lock'){if(clips[name])return play(name,0,.24);return Promise.resolve(false)},snapshot(){return {enabled,room,volume,due,bedDue,ambientCount,lastClip,lastBed,playing:!!playing,bedPlaying:voices.size>0}},dispose(){enabled=false;epoch++;cancel();cancelBed();stop();stopBeds()}};
 }

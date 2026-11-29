@@ -113,6 +113,11 @@ for name,loc in [('Brass key',(-1.3,-.05,1.85)),('Unanswered letter',(.25,-.27,1
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.12,location=loc);o=bpy.context.object;o.name='FIND_'+name;o.data.materials.append(gold)
 # Static portrait: image is packed into the editable source, with no changing-eye effect.
 image=bpy.data.images.load(str(ROOT/'assets'/'victorian-padlock-portrait.png'));image.pack()
+# Keep the solved-state artwork packed and editable alongside the default portrait.
+completed_image=bpy.data.images.load(str(ROOT/'assets'/'victorian-padlock-portrait-complete.png'));completed_image.pack();completed_image.use_fake_user=True
+completed_mat=material('Completed portrait - closed eyes and evening gown',(.8,.8,.8));completed_mat.use_fake_user=True
+completed_tex=completed_mat.node_tree.nodes.new('ShaderNodeTexImage');completed_tex.image=completed_image
+completed_mat.node_tree.links.new(completed_tex.outputs['Color'],completed_mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
 portrait_mat=material('Monochrome Victorian portrait',(.8,.8,.8));nodes=portrait_mat.node_tree.nodes
 tex=nodes.new('ShaderNodeTexImage');tex.image=image;portrait_mat.node_tree.links.new(tex.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
 verts=[(-1.15,2.04,4.35)];uvs=[(.5,.5)]

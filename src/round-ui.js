@@ -5,6 +5,6 @@ export function createRoundUI(getPuzzle,onFinished){
  document.querySelector('#journal-button').onclick=()=>{fillJournal(document.querySelector('#journal-entries'));if(!journal.open)journal.showModal()};document.querySelector('#close-journal').onclick=()=>journal.close();
  document.querySelector('#threshold-button').onclick=openTest;document.querySelector('#leave-test').onclick=()=>test.close();
  document.querySelector('#test-hint').onclick=()=>{help++;const p=getPuzzle();document.querySelector('#test-feedback').textContent=help===1?p.round.config.help:'The marks in that order read '+p.round.config.answer+'. Enter them when you are ready.'};
- document.querySelector('#memory-form').onsubmit=e=>{e.preventDefault();const p=getPuzzle();if(p.round.submit(input.value.trim())){test.close();onFinished()}else{document.querySelector('#test-feedback').textContent='The latch stays still. Check the order against your journal; nothing has been lost.';input.select()}};
+ document.querySelector('#memory-form').onsubmit=e=>{e.preventDefault();const p=getPuzzle(),wasFinished=p.round.state.finished;if(p.round.submit(input.value.trim())){test.close();onFinished(!wasFinished)}else{document.querySelector('#test-feedback').textContent='The latch stays still. Check the order against your journal; nothing has been lost.';input.select()}};
  return {openTest,close(){if(test.open)test.close();if(journal.open)journal.close()}};
 }

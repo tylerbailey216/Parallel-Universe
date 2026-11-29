@@ -72,6 +72,7 @@ for(let x=-3.7;x<3.8;x+=.8){box(.055,.8,.08,wood,x,-1.75,-2.6);box(.68,.04,.08,w
 // Oval portrait, mantle clock, lamp, rug, stacked letters.
 const portraitFrame=sphere(.8,trim,-1.15,2.1,-2.55);portraitFrame.scale.set(.8,1.25,.08);
 const portraitTexture=new T.TextureLoader().load('./assets/victorian-padlock-portrait.png');portraitTexture.colorSpace=T.SRGBColorSpace;portraitTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const completedPortraitTexture=new T.TextureLoader().load('./assets/victorian-padlock-portrait-complete.png');completedPortraitTexture.colorSpace=T.SRGBColorSpace;completedPortraitTexture.anisotropy=portraitTexture.anisotropy;
 const portraitImage=new T.Mesh(new T.CircleGeometry(1,96),new T.MeshStandardMaterial({map:portraitTexture,roughness:1,metalness:0}));portraitImage.name='Static Victorian padlock portrait';portraitImage.position.set(-1.15,2.1,-2.34);portraitImage.scale.set(.54,.87,1);room.add(portraitImage);
 const unease={lookedAway:false,changed:false};
 const dustGeo=new T.BufferGeometry(),dustPositions=[];for(let i=0;i<55;i++)dustPositions.push(Math.sin(i*127.1)*3.5,Math.cos(i*61.7)*2.6+1,Math.sin(i*47.3)*1.3-.4);dustGeo.setAttribute('position',new T.Float32BufferAttribute(dustPositions,3));const dust=new T.Points(dustGeo,new T.PointsMaterial({color:'#e4d0a2',size:.018,transparent:true,opacity:.24,depthWrite:false}));scene.add(dust);
@@ -85,6 +86,7 @@ let saved;try{saved=JSON.parse(localStorage.getItem('parallel-universe-v2')||'[]
 for(let [i,it] of items.entries()){let g=new T.Group();g.position.set(...it.p);room.add(g);it.group=g;g.userData.item=i;if(it.kind==='key'){const metal=i===3?mat('#77746c',.6,.65):gold;ring(.085,.025,metal,0,0,0,g);box(.035,.26,.04,metal,0,-.17,0,g);box(.1,.035,.04,metal,.03,-.27,0,g)}if(it.kind==='heart'){for(let x of [-.055,.055])sphere(.09,red,x,.035,0,g);let h=box(.15,.15,.1,red,0,-.055,0,g);h.rotation.z=Math.PI/4}if(it.kind==='moth'){for(let x of [-.1,.1]){let w=sphere(.12,cream,x,0,0,g);w.scale.set(1,1.6,.2)}box(.025,.23,.03,gold,0,0,.03,g)}if(it.kind==='eye'){sphere(.13,cream,0,0,0,g);sphere(.065,dark,0,0,.11,g);sphere(.03,black,0,0,.16,g)}if(it.kind==='moon'){ring(.13,.045,gold,0,0,0,g);sphere(.11,dark,.07,.04,.03,g)}sphere(.19,new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g).castShadow=false;g.traverse(o=>{if(o.isMesh){o.userData.item=i;targets.push(o)}})}
 const list=document.querySelector('#objects'),message=document.querySelector('#message');
 function update(){
+ if(currentId==='still-room'&&activePuzzle){const completed=activePuzzle.round?.state.finished===true;portraitImage.material.map=completed?completedPortraitTexture:portraitTexture;portraitImage.userData.completed=completed;}
  const next=activePuzzle?.round?.next()??items.findIndex((_,i)=>!found.has(i));
  list.innerHTML=items.map((it,i)=>found.has(i)?`<li class="found" aria-label="Recorded: ${it.name}"><span class="icon">${it.icon}</span><span class="trace-label">${it.name}</span></li>`:`<li class="${i===next?'current':'unknown'}" aria-label="Trace ${i+1}${i===next?' current':' undiscovered'}"><span class="icon">${i+1}</span><span class="trace-label">${i===next?'Follow the current clue':'Undiscovered trace'}</span></li>`).join('');
  items.forEach((it,i)=>it.group.visible=!found.has(i));activePuzzle?.sync?.();document.querySelector('#count').textContent=`${found.size} / 5 TRACES`;
@@ -159,8 +161,9 @@ document.querySelector('#again').onclick=()=>{clearTimeout(completionTimer);foun
 const still={id:'still-room',title:'The Still Room',chapter:'THE FIRST THRESHOLD',intro:'Some things were never meant to leave the frame.',scene,room,items,found,saveKey};
 const garden=createGarden(),lullaby=createLullaby(),puzzles={'still-room':still,'glass-garden':garden,'last-lullaby':lullaby};
 Object.values(puzzles).forEach(attachRound);
+portraitImage.material.map=still.round.state.finished?completedPortraitTexture:portraitTexture;portraitImage.userData.completed=still.round.state.finished;
 const canEnter=chamberAccess(puzzles);
-roundUI=createRoundUI(()=>activePuzzle,()=>{update();message.textContent='The latch gives way. The next chamber is open.';document.querySelector('#complete').showModal()});
+roundUI=createRoundUI(()=>activePuzzle,newlyFinished=>{if(newlyFinished)soundscape.completeChamber();update();message.textContent='The latch gives way. The next chamber is open.';document.querySelector('#complete').showModal()});
 function enterPuzzle(id){
  clearTimeout(completionTimer);stopMotion();pointers.clear();gesture=null;
  const puzzle=puzzles[id]||still;activePuzzle=puzzle;currentId=puzzle.id;soundscape.setRoom(currentId);({scene,room,items,found,saveKey}=puzzle);

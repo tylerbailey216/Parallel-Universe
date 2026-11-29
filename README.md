@@ -8,7 +8,7 @@ The room begins with one oblique, readable clue. Future objects are concealed an
 
 The journal records every recovered clue and its engraved mark. Five recovered traces do not finish the round on their own. The lower frame latch, or **Test the chamber**, opens a five-mark ordering test. It draws on all five journal entries. Wrong answers retain progress. Repeated whispers provide a clearer route, and the final test has optional order assistance. No timers, penalties or audio-only clues are required.
 
-The Still Room teaches a key/drawer/letter chain, ending with an iron key used on the padlock held in a static Victorian portrait. The portrait has a fixed expression and no changing eyes or look-away effect. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
+The Still Room teaches a key/drawer/letter chain, ending with an iron key used on the padlock held in a Victorian portrait. Its appearance stays fixed during the puzzle. Only after the final test succeeds does she appear with a Victorian updo, strapless evening gown, elaborate necklace and closed eyes. That completed portrait persists across visits and reloads until Enter again restarts the room. Both textures are packed into the Blender source. The Glass Garden adds the existing botanical symbol mechanism and a test that rearranges the discoveries. The nursery links its cabinet, curtain, crib and winding box, retaining the look-away/return reveal and ending with a reversed-order test. The third chamber closes the current three-room chapter.
 
 The gallery previews all three worlds. A new player can enter only the first chamber; later frames open after the preceding test. Direct hash routes respect those unlocks. Once a chamber has opened, replaying another chamber does not revoke access. Five finds without the test do not earn a completion seal. All three completed tests produce the gallery ending.
 
@@ -51,6 +51,8 @@ Run builders with Blender 5.2: `"C:\Program Files\Blender Foundation\Blender 5.2
 
 ## Validation
 
+Each newly passed chamber test plays `mixkit-gear-metallic-lock-sound-2858.wav` once, including the final chamber. Five finds alone, wrong answers and revisiting a completed room do not trigger it. This feedback takes priority over ambient clips and fades the atmosphere down, bypassing the ambient cooldown while respecting Sound off and zero volume.
+
 With the local server running:
 
 - `npm test` or `node tools/linked-chambers.cjs`: real mouse/touch play through all five traces and final tests in all three chambers; checks future concealment, side occlusion, wrong-answer feedback, mid-chain saves, journal, unlocks, ending and old-save migration.
@@ -59,6 +61,7 @@ With the local server running:
 - `node tools/camera-wall.cjs` and `node tools/mobile.cjs`: close-up pan, wall separation, swipe/pinch/reset and simulated motion/permission fallback.
 - `node tools/view-refinement.cjs`: mirrored camera endpoints, frame clearance, supported books, invisible-target shadows and desktop panel separation, with close-up screenshots at three screen sizes.
 - `node tools/portrait.cjs`: portrait texture, painted padlock target, iron-key discovery and static appearance after turning away and back on desktop/portrait.
+- `node tools/chamber-completion.cjs`: actual final-test sound in all three rooms, recent-cue priority, mute/zero volume, completed portrait persistence and replay reset on desktop/portrait.
 - `node tools/soundscape.cjs`, `node tools/atmosphere.cjs` and `node tools/atmosphere-browser.cjs`: scheduling/cancellation, fades and real AAC playback on desktop/portrait.
 
 The former per-room discovery/progression entry points now use the shared linked-chamber playthrough, so they exercise the current sequential rules rather than the old unordered collection fixtures. Earlier `collect*` and smoke scripts are prototype fixtures; use the checks above for this version.
